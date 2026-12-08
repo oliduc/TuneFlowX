@@ -33,6 +33,8 @@ data class DownloadEntry(
     val state: DownloadState = DownloadState.Queued,
     val sizeBytes: Long = 0L,
     val failures: Int = 0,
+    /** Kept because the track is a favourite, and removed when it no longer is. */
+    val automatic: Boolean = false,
 ) {
     val key: String
         get() = downloadKey(account, trackId)

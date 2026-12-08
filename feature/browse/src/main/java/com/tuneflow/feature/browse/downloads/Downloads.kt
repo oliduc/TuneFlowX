@@ -36,6 +36,11 @@ class Downloads private constructor(private val context: Context) {
     /** Whether new downloads are asked as MP3 rather than as the original file. */
     val compressed: StateFlow<Boolean> = _compressed.asStateFlow()
 
+    private val _keepFavorites = MutableStateFlow(preferences.getBoolean(KEY_KEEP_FAVORITES, false))
+
+    /** Whether the favourites are downloaded by themselves. */
+    val keepFavorites: StateFlow<Boolean> = _keepFavorites.asStateFlow()
+
     init {
         // A download left unfinished by a stop of the application goes back to the queue.
         index.entries.value
@@ -62,10 +67,46 @@ class Downloads private constructor(private val context: Context) {
             if (known == null) {
                 index.add(listOf(entry))
                 enqueue(entry.key, ExistingWorkPolicy.REPLACE)
-            } else if (known.state == DownloadState.Failed) {
+            } else {
+                // Asked for by hand: it stays when the track is no longer a favourite.
+                if (known.automatic) index.update(known.key) { it.copy(automatic = false) }
+                if (known.state == DownloadState.Failed) retry(known.key)
+            }
+        }
+    }
+
+    /**
+     * Makes the downloads of the favourites match [favorites]: those missing are added, and
+     * those kept only for being a favourite are removed when they are not any more.
+     */
+    fun syncFavorites(
+        session: SessionData,
+        favorites: List<TrackSummary>,
+    ) {
+        val account = downloadAccount(session)
+        val starred = favorites.map { downloadKey(account, it.id) }.toSet()
+        val gone =
+            index.entries.value
+                .filter { it.account == account && it.automatic && it.key !in starred }
+                .map { it.key }
+                .toSet()
+        if (gone.isNotEmpty()) remove(gone)
+        val order = index.entries.value.size
+        favorites.forEachIndexed { position, track ->
+            val entry = track.toDownloadEntry(account, order + position, _compressed.value).copy(automatic = true)
+            val known = index.find(entry.key)
+            if (known == null) {
+                index.add(listOf(entry))
+                enqueue(entry.key, ExistingWorkPolicy.REPLACE)
+            } else if (known.state == DownloadState.Failed && known.automatic) {
                 retry(known.key)
             }
         }
+    }
+
+    fun setKeepFavorites(value: Boolean) {
+        preferences.edit().putBoolean(KEY_KEEP_FAVORITES, value).apply()
+        _keepFavorites.value = value
     }
 
     fun retry(key: String) {
@@ -127,6 +168,7 @@ class Downloads private constructor(private val context: Context) {
     companion object {
         private const val KEY_WIFI_ONLY = "wifi_only"
         private const val KEY_COMPRESSED = "compressed"
+        private const val KEY_KEEP_FAVORITES = "keep_favorites"
 
         @Volatile
         private var instance: Downloads? = null

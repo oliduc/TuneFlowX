@@ -39,6 +39,15 @@ internal fun DownloadSettingsSection(
         onSelect = downloads::setCompressed,
         onFocus = onFocus,
     )
+    val keepFavorites by downloads.keepFavorites.collectAsStateWithLifecycle()
+    ChoiceRow(
+        title = tr("Keep my favourites downloaded"),
+        explanation = tr("Starred tracks are downloaded by themselves, and removed when the star is."),
+        options = listOf(false to tr("Off"), true to tr("On")),
+        current = keepFavorites,
+        onSelect = downloads::setKeepFavorites,
+        onFocus = onFocus,
+    )
     ChoiceRow(
         title = tr("Download on Wi-Fi only"),
         explanation = null,

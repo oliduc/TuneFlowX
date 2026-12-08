@@ -1085,6 +1085,7 @@ fun PlaylistsScreen(
                     ) {
                         BrowseShuffleIcon()
                     }
+                    AlbumDownloadButton(selected.tracks)
                 }
                 LazyColumn(
                     state = trackListState,

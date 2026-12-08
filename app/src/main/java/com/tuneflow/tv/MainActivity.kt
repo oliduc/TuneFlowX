@@ -98,6 +98,7 @@ import com.tuneflow.feature.video.hasVisiblePlayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -283,6 +284,14 @@ class MainActivity : ComponentActivity() {
                     }
                 } else {
                     val session = currentSession
+                    val keepFavorites by (downloads?.keepFavorites ?: MutableStateFlow(false)).collectAsStateWithLifecycle()
+                    LaunchedEffect(downloads, session, keepFavorites) {
+                        if (downloads == null || session == null || !keepFavorites) return@LaunchedEffect
+                        while (true) {
+                            browseRepository.getFavorites().getOrNull()?.let { downloads.syncFavorites(session, it.tracks) }
+                            delay(FAVORITES_SYNC_PERIOD_MS)
+                        }
+                    }
                     val downloadContext =
                         remember(downloads, session) {
                             if (downloads != null && session != null) DownloadContext(downloads, session) else null
@@ -1214,6 +1223,9 @@ private fun TuneFlowShell(
 }
 
 private const val FAVORITE_ERROR_DURATION_MS = 4_000L
+
+/** How often the favourites are looked at again, while the application is open. */
+private const val FAVORITES_SYNC_PERIOD_MS = 15 * 60_000L
 
 private val shellClockFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
 
