@@ -11,8 +11,10 @@ import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -99,6 +101,15 @@ class TvPlayerManager(
                 .setEnableDecoderFallback(true),
         )
             .setHandleAudioBecomingNoisy(true)
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(
+                    SelectiveCacheDataSource.Factory(
+                        direct = DefaultDataSource.Factory(appContext),
+                        cache = PlaybackCache.get(appContext),
+                        upstream = DefaultDataSource.Factory(appContext),
+                    ),
+                ),
+            )
             .setLoadControl(
                 LiveStartLoadControl { if (isLiveForLoading) _prebufferSeconds.value * 1_000_000L else 0L },
             )
@@ -722,6 +733,7 @@ internal fun QueueItem.toMediaItem(): MediaItem {
                     .build(),
             )
     resolvedStreamMimeType()?.let(builder::setMimeType)
+    if (!isLive) cacheKeyFor(streamUrl)?.let(builder::setCustomCacheKey)
     return builder.build()
 }
 

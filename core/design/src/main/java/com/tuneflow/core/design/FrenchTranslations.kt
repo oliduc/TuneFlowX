@@ -26,6 +26,10 @@ internal val FrenchTranslations: Map<String, String> =
         "Tap again to confirm" to "Toucher encore pour confirmer",
         "Download quality" to "Qualité des téléchargements",
         "Applies to the next downloads." to "S’applique aux prochains téléchargements.",
+        "Playback cache" to "Cache de lecture",
+        "Music already played is kept, up to 500 MB, and plays again without the server." to
+            "La musique déjà écoutée est gardée, jusqu'à 500 Mo, et se rejoue sans le serveur.",
+        "Clear the cache ({0})" to "Vider le cache ({0})",
         "Keep my favourites downloaded" to "Garder mes favoris téléchargés",
         "Starred tracks are downloaded by themselves, and removed when the star is." to
             "Les morceaux en favori se téléchargent seuls, et sont supprimés quand ils ne le sont plus.",

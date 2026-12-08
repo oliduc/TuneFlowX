@@ -1,5 +1,6 @@
 package com.tuneflow.tv
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -20,6 +25,7 @@ import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.COMPRESSED_DOWNLOAD_KBPS
+import com.tuneflow.core.player.PlaybackCache
 import com.tuneflow.feature.browse.downloads.Downloads
 
 /** The quality of the downloads and the network they may use; applied at once. */
@@ -31,6 +37,7 @@ internal fun DownloadSettingsSection(
     val compressed by downloads.compressed.collectAsStateWithLifecycle()
     val wifiOnly by downloads.wifiOnly.collectAsStateWithLifecycle()
 
+    PlaybackCacheRow()
     ChoiceRow(
         title = tr("Download quality"),
         explanation = tr("Applies to the next downloads."),
@@ -56,6 +63,39 @@ internal fun DownloadSettingsSection(
         onSelect = downloads::setWifiOnly,
         onFocus = onFocus,
     )
+}
+
+/** What has been played is kept on the device up to a limit; this empties it. */
+@Composable
+private fun PlaybackCacheRow() {
+    val context = LocalContext.current
+    var used by remember { mutableLongStateOf(PlaybackCache.usedBytes(context)) }
+    Text(
+        text = tr("Playback cache"),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+        text = tr("Music already played is kept, up to 500 MB, and plays again without the server."),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TuneFlowActionSurface(
+        onClick = {
+            PlaybackCache.clear(context)
+            used = PlaybackCache.usedBytes(context)
+        },
+        shape = TuneFlowShapes.row,
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        modifier = Modifier.semantics { role = Role.Button },
+    ) {
+        Text(
+            text = tr("Clear the cache ({0})", Formatter.formatShortFileSize(context, used)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
 }
 
 @Composable
