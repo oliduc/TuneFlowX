@@ -2,6 +2,7 @@ package com.tuneflow.tv
 
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -592,24 +596,28 @@ internal fun ProfileHeader(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(44.dp)
-                    .clip(TuneFlowShapes.avatar)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        TuneFlowShapes.avatar,
-                    ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = username.ifBlank { "TuneFlowX" }.take(1).uppercase(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+        if (LocalCompactScreen.current) {
+            SettingsBadge()
+        } else {
+            Box(
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .clip(TuneFlowShapes.avatar)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            TuneFlowShapes.avatar,
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = username.ifBlank { "TuneFlowX" }.take(1).uppercase(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
         Column {
             Text(
@@ -625,6 +633,31 @@ internal fun ProfileHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+    }
+}
+
+/** A round badge with the sliders of the settings, in place of the first letter of the user on a phone. */
+@Composable
+private fun SettingsBadge() {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        modifier =
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(accent.copy(alpha = 0.16f))
+                .border(1.dp, accent.copy(alpha = 0.35f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp)) {
+            val stroke = 2.dp.toPx()
+            val knobs = listOf(0.3f to 0.25f, 0.7f to 0.5f, 0.4f to 0.75f)
+            knobs.forEach { (position, height) ->
+                val y = size.height * height
+                drawLine(accent, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawCircle(accent, radius = 3.5.dp.toPx(), center = Offset(size.width * position, y))
+            }
         }
     }
 }
