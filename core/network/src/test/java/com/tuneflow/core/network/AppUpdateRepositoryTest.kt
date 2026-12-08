@@ -136,7 +136,7 @@ class AppUpdateRepositoryTest {
                     repository.latestRelease()
                     fail("Expected an empty repository to be reported")
                 } catch (_: NoPublishedReleaseException) {
-                    assertEquals("/repos/oliduc/TuneFlow/releases/latest", server.takeRequest().path)
+                    assertEquals("/repos/oliduc/TuneFlowX/releases/latest", server.takeRequest().path)
                 }
             } finally {
                 server.shutdown()
@@ -170,7 +170,7 @@ class AppUpdateRepositoryTest {
                 val release = repository.latestRelease()
 
                 assertEquals("1.9.0-beta.12", release.version)
-                assertEquals("/repos/oliduc/TuneFlow/releases?per_page=50", server.takeRequest().path)
+                assertEquals("/repos/oliduc/TuneFlowX/releases?per_page=50", server.takeRequest().path)
             } finally {
                 server.shutdown()
             }

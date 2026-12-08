@@ -97,7 +97,7 @@ Behavior:
 
 Stable download URL:
 
-- [https://github.com/oliduc/TuneFlow/releases/latest/download/tuneflow-tv.apk](https://github.com/oliduc/TuneFlow/releases/latest/download/tuneflow-tv.apk)
+- [https://github.com/oliduc/TuneFlowX/releases/latest/download/tuneflow-tv.apk](https://github.com/oliduc/TuneFlowX/releases/latest/download/tuneflow-tv.apk)
 
 ## Troubleshooting
 

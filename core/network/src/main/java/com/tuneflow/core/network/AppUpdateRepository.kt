@@ -271,7 +271,7 @@ internal interface GitHubReleaseApi {
         "X-GitHub-Api-Version: 2022-11-28",
         "User-Agent: TuneFlow-Android",
     )
-    @GET("repos/oliduc/TuneFlow/releases/latest")
+    @GET("repos/oliduc/TuneFlowX/releases/latest")
     suspend fun latestRelease(): GitHubReleaseResponse
 
     @Headers(
@@ -279,7 +279,7 @@ internal interface GitHubReleaseApi {
         "X-GitHub-Api-Version: 2022-11-28",
         "User-Agent: TuneFlow-Android",
     )
-    @GET("repos/oliduc/TuneFlow/releases?per_page=50")
+    @GET("repos/oliduc/TuneFlowX/releases?per_page=50")
     suspend fun recentReleases(): List<GitHubReleaseResponse>
 }
 

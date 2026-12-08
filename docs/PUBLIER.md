@@ -26,7 +26,7 @@ base64 -w0 tuneflow.jks > tuneflow.jks.txt
 
 ### 3. Déposer les quatre secrets sur GitHub
 
-Ouvrez <https://github.com/oliduc/TuneFlow/settings/secrets/actions>, puis **New repository secret** :
+Ouvrez <https://github.com/oliduc/TuneFlowX/settings/secrets/actions>, puis **New repository secret** :
 
 | Nom | Valeur |
 |---|---|
@@ -39,21 +39,21 @@ Supprimez ensuite `tuneflow.jks.txt` (`rm tuneflow.jks.txt`). N'envoyez la clé 
 
 ### 4. Choisir la branche par défaut
 
-Ouvrez <https://github.com/oliduc/TuneFlow/settings>, rubrique **Default branch**, bouton ⇄,
+Ouvrez <https://github.com/oliduc/TuneFlowX/settings>, rubrique **Default branch**, bouton ⇄,
 choisissez `beta` et confirmez.
 
 ## À chaque publication
 
 1. Essayez « TuneFlow Beta » (Actions → Beta APK → dernier résultat réussi).
-2. Ouvrez <https://github.com/oliduc/TuneFlow/actions/workflows/publish.yml>.
+2. Ouvrez <https://github.com/oliduc/TuneFlowX/actions/workflows/publish.yml>.
 3. **Run workflow**, branche `beta`, puis **Run workflow**.
 4. Après quelques minutes, la version apparaît dans
-   [Releases](https://github.com/oliduc/TuneFlow/releases).
+   [Releases](https://github.com/oliduc/TuneFlowX/releases).
 
 ## Les bêtas
 
 Chaque envoi sur la branche `beta` qui réussit les tests et contrôles publie automatiquement une
-préversion dans [Releases](https://github.com/oliduc/TuneFlow/releases). **TuneFlow Beta** ne se met à
+préversion dans [Releases](https://github.com/oliduc/TuneFlowX/releases). **TuneFlow Beta** ne se met à
 jour que vers ces préversions, et **TuneFlow** que vers les versions publiées à la main.
 
 La première fois, installez « tuneflow-tv-beta.apk » à la main depuis cette page. Ensuite :
@@ -68,7 +68,7 @@ jour où vous ajoutez les secrets.
 
 1. Désinstallez l'ancienne application « TuneFlow » (« TuneFlow Beta » peut rester).
 2. Installez
-   [tuneflow-tv.apk](https://github.com/oliduc/TuneFlow/releases/latest/download/tuneflow-tv.apk).
+   [tuneflow-tv.apk](https://github.com/oliduc/TuneFlowX/releases/latest/download/tuneflow-tv.apk).
 3. Reconnectez-vous à votre serveur.
 
 Ensuite, l'application propose elle-même les mises à jour. Pour vérifier à la main :
