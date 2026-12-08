@@ -6,6 +6,9 @@ import com.tuneflow.core.network.AlbumSummary
 import com.tuneflow.core.network.ArtistSummary
 import com.tuneflow.core.network.FavoritesBundle
 import com.tuneflow.core.network.PlaylistSummary
+import com.tuneflow.core.network.TrackSummary
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +33,10 @@ data class HomeCategoryUiState(
     val artists: List<ArtistSummary> = emptyList(),
     val albums: List<AlbumSummary> = emptyList(),
     val playlists: List<PlaylistSummary> = emptyList(),
+    /** The artist whose songs are being gathered to be played. */
+    val collectingArtistId: String? = null,
+    /** The artist whose songs could not all be gathered. */
+    val failedArtistId: String? = null,
 ) {
     val title: String
         get() =
@@ -190,6 +197,44 @@ class HomeCategoryViewModel(
         }
     }
 
+    /** Gathers every song of an artist, then hands them over once; nothing starts if a part is missing. */
+    fun collectArtistTracks(
+        artistId: String,
+        onCollected: (List<TrackSummary>) -> Unit,
+    ) {
+        if (_uiState.value.collectingArtistId != null) return
+        _uiState.update { it.copy(collectingArtistId = artistId, failedArtistId = null) }
+        viewModelScope.launch {
+            val artist = repository.getArtistDetail(artistId).getOrNull()
+            val tracks: List<TrackSummary>
+            var failed = artist == null
+            if (artist == null) {
+                tracks = emptyList()
+            } else if (artist.albums.isEmpty()) {
+                // The server has no list of an artist's tracks: they are searched by name.
+                val found = repository.search(artist.name)
+                failed = found.isFailure
+                tracks =
+                    found.getOrNull()?.tracks.orEmpty().filter {
+                        it.artistId == artist.id || it.artist.equals(artist.name, ignoreCase = true)
+                    }
+            } else {
+                val results =
+                    artist.albums.chunked(ALBUMS_READ_AT_ONCE_FOR_ARTIST).flatMap { batch ->
+                        batch.map { album -> async { repository.getAlbumDetail(album.id) } }.awaitAll()
+                    }
+                failed = results.any { it.isFailure }
+                tracks = results.flatMap { it.getOrNull()?.tracks.orEmpty() }.distinctBy { it.id }
+            }
+            // Playing only a part of the artist would pass for all of it.
+            val incomplete = failed || tracks.isEmpty()
+            _uiState.update {
+                it.copy(collectingArtistId = null, failedArtistId = if (incomplete) artistId else null)
+            }
+            if (!incomplete) onCollected(tracks)
+        }
+    }
+
     private suspend fun loadArtists(category: HomeCategoryKind) {
         val result = repository.getArtists()
         _uiState.update {
@@ -262,3 +307,5 @@ private fun <T> List<T>.filterByQuery(
         fields(item).any { value -> value.contains(normalizedQuery, ignoreCase = true) }
     }
 }
+
+private const val ALBUMS_READ_AT_ONCE_FOR_ARTIST = 4

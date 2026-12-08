@@ -33,6 +33,7 @@ import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.feature.browse.AlbumDetailScreen
 import com.tuneflow.feature.browse.AlbumsScreen
 import com.tuneflow.feature.browse.ArtistDetailScreen
+import com.tuneflow.feature.browse.ArtistsLibraryScreen
 import com.tuneflow.feature.browse.HomeCategoryScreen
 import com.tuneflow.feature.browse.PlaylistsScreen
 import com.tuneflow.feature.browse.SearchScreen
@@ -196,6 +197,15 @@ internal fun ShellContent(
                         focusRestoreTarget = focusRestoreTarget,
                         onFocusRestoreConsumed = onFocusRestoreConsumed,
                         onAlbumSelected = onOpenAlbum,
+                    )
+                }
+            }
+            ShellDestination.Artists -> {
+                LibraryPage(selected = LibraryTab.Artists, onSelect = onOpenLibrary) {
+                    ArtistsLibraryScreen(
+                        viewModel = homeCategoryViewModel,
+                        onPlayTracks = onPlayTracks,
+                        onShuffleTracks = onShuffleTracks,
                     )
                 }
             }

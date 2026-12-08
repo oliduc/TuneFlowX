@@ -17,11 +17,12 @@ internal val NavSection.title: String
         }
 
 /** The views of the library; the downloads only exist on phones and tablets. */
-internal enum class LibraryTab { Albums, Playlists, Downloads }
+internal enum class LibraryTab { Albums, Artists, Playlists, Downloads }
 
 internal fun LibraryTab.toDestination(): ShellDestination =
     when (this) {
         LibraryTab.Albums -> ShellDestination.Albums
+        LibraryTab.Artists -> ShellDestination.Artists
         LibraryTab.Playlists -> ShellDestination.Playlists
         LibraryTab.Downloads -> ShellDestination.Downloads
     }
@@ -32,6 +33,8 @@ internal sealed interface ShellDestination {
     data object Home : ShellDestination
 
     data object Albums : ShellDestination
+
+    data object Artists : ShellDestination
 
     data object Playlists : ShellDestination
 

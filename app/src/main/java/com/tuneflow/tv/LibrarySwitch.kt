@@ -41,6 +41,7 @@ internal fun LibraryPage(
                     tr(
                         when (tab) {
                             LibraryTab.Albums -> "Albums"
+                            LibraryTab.Artists -> "Artists"
                             LibraryTab.Playlists -> "Playlists"
                             LibraryTab.Downloads -> "Downloads"
                         },

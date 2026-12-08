@@ -29,6 +29,7 @@ internal data class TuneFlowShellState(
                     is ShellDestination.HomeCategory,
                     -> NavSection.Home
                     ShellDestination.Albums,
+                    ShellDestination.Artists,
                     ShellDestination.Playlists,
                     ShellDestination.Downloads,
                     -> NavSection.Library
@@ -88,6 +89,7 @@ internal data class ShellStackEntry(
             when (destination) {
                 ShellDestination.Home -> "home"
                 ShellDestination.Albums -> "albums"
+                ShellDestination.Artists -> "artists"
                 ShellDestination.Playlists -> "playlists"
                 ShellDestination.Downloads -> "downloads"
                 ShellDestination.Search -> "search"
@@ -109,6 +111,7 @@ internal data class ShellStackEntry(
                 when {
                     destinationValue == "home" -> ShellDestination.Home
                     destinationValue == "albums" -> ShellDestination.Albums
+                    destinationValue == "artists" -> ShellDestination.Artists
                     destinationValue == "playlists" -> ShellDestination.Playlists
                     destinationValue == "downloads" -> ShellDestination.Downloads
                     destinationValue == "search" -> ShellDestination.Search

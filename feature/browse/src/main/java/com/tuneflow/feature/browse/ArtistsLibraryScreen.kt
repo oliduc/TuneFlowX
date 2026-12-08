@@ -1,0 +1,180 @@
+package com.tuneflow.feature.browse
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tuneflow.core.design.LocalCompactScreen
+import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.tr
+import com.tuneflow.core.design.trCount
+import com.tuneflow.core.network.ArtistSummary
+import com.tuneflow.core.network.TrackSummary
+
+/**
+ * The artists of the library, each with a picture and the number of its albums.
+ * Choosing an artist plays all of their songs; the button below shuffles them.
+ */
+@Composable
+fun ArtistsLibraryScreen(
+    viewModel: HomeCategoryViewModel,
+    onPlayTracks: (List<TrackSummary>, Int) -> Unit,
+    onShuffleTracks: (List<TrackSummary>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.load(HomeCategoryKind.Artists) }
+    val artists = if (state.category == HomeCategoryKind.Artists) state.artists else emptyList()
+    when {
+        artists.isNotEmpty() ->
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = artistsTileSize()),
+                modifier = modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                // Room for a focused tile to grow without being cut.
+                contentPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 6.dp, bottom = 32.dp),
+            ) {
+                items(artists, key = { it.id }) { artist ->
+                    ArtistLibraryTile(
+                        artist = artist,
+                        isCollecting = state.collectingArtistId == artist.id,
+                        failed = state.failedArtistId == artist.id,
+                        busy = state.collectingArtistId != null,
+                        onPlay = { viewModel.collectArtistTracks(artist.id) { onPlayTracks(it, 0) } },
+                        onShuffle = { viewModel.collectArtistTracks(artist.id, onShuffleTracks) },
+                    )
+                }
+            }
+        state.isLoading || state.category != HomeCategoryKind.Artists ->
+            Text(
+                text = tr("Loading…"),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier.padding(8.dp),
+            )
+        else ->
+            Text(
+                text = state.error ?: tr("No artists found."),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier.padding(8.dp),
+            )
+    }
+}
+
+@Composable
+private fun artistsTileSize(): Dp = if (LocalCompactScreen.current) 150.dp else 190.dp
+
+@Composable
+private fun ArtistLibraryTile(
+    artist: ArtistSummary,
+    isCollecting: Boolean,
+    failed: Boolean,
+    busy: Boolean,
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+) {
+    val albumCount = trCount(artist.albumCount, "{0} album", "{0} albums")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FocusScaleCard(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Button
+                        contentDescription = tr("Artist: {0}, {1}", artist.name, albumCount)
+                    },
+            onClick = { if (!busy) onPlay() },
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(TuneFlowShapes.card)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f)),
+                ) {
+                    TuneFlowArtwork(
+                        model = artist.artUrl,
+                        contentDescription = null,
+                        width = 190.dp,
+                        height = 190.dp,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        placeholderText = artist.name,
+                    )
+                    Text(
+                        text = albumCount,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+                Text(
+                    text = artist.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        TuneFlowActionSurface(
+            onClick = { if (!busy) onShuffle() },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = if (isCollecting) tr("Loading…") else tr("Shuffle"),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        if (failed) {
+            Text(
+                text = tr("Could not load all of this artist's songs."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
