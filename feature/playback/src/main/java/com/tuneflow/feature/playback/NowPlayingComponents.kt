@@ -523,6 +523,26 @@ internal fun StreamControlRow(
                 onRequestedFocusApplied = onLyricsFocusConsumed,
             )
         }
+        LocalComfortRequest.current?.let { openComfort ->
+            TuneFlowActionSurface(
+                onClick = openComfort,
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = tr("Sleep timer and alarm")
+                        },
+                contentPadding = PaddingValues(0.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "zZ",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
         LocalFullScreenRequest.current?.let { showFullScreen ->
             VideoControlIconButton(
                 iconResId = R.drawable.ic_full_screen,

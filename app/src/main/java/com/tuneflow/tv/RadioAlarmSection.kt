@@ -45,7 +45,10 @@ private const val DEFAULT_ALARM_HOUR = 7
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 @Suppress("CyclomaticComplexMethod")
-internal fun RadioAlarmSection(station: RadioStation?) {
+internal fun RadioAlarmSection(
+    station: RadioStation?,
+    music: Boolean = false,
+) {
     if (!LocalCompactScreen.current) return
     val context = LocalContext.current
     val scheduler = remember(context) { RadioAlarmScheduler(context) }
@@ -57,7 +60,7 @@ internal fun RadioAlarmSection(station: RadioStation?) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { alarm = scheduler.load() }
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    if (station == null && alarm == null) return
+    if (station == null && alarm == null && !music) return
 
     fun plan(wanted: RadioAlarm) {
         val planned = scheduler.schedule(wanted)
@@ -89,7 +92,12 @@ internal fun RadioAlarmSection(station: RadioStation?) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val set = alarm
         Text(
-            text = if (set == null) tr("Radio alarm") else tr("Alarm at {0} · {1}", set.time, set.stationName),
+            text =
+                when {
+                    set == null -> tr(if (music) "Alarm" else "Radio alarm")
+                    set.isMusic -> tr("Alarm at {0} · {1}", set.time, tr("Music"))
+                    else -> tr("Alarm at {0} · {1}", set.time, set.stationName)
+                },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -103,6 +111,12 @@ internal fun RadioAlarmSection(station: RadioStation?) {
                 RadioButtonLabel(
                     label = tr("Wake me with this radio"),
                     onClick = { chooseTime(alarmFor(station, DEFAULT_ALARM_HOUR, 0, daily = false)) },
+                )
+            }
+            if (music && (set == null || !set.isMusic)) {
+                RadioButtonLabel(
+                    label = tr("Wake me with my music"),
+                    onClick = { chooseTime(musicAlarm(set?.hour ?: DEFAULT_ALARM_HOUR, set?.minute ?: 0, set?.daily ?: false)) },
                 )
             }
             if (set != null) {
@@ -132,6 +146,12 @@ internal fun RadioAlarmSection(station: RadioStation?) {
         }
     }
 }
+
+private fun musicAlarm(
+    hour: Int,
+    minute: Int,
+    daily: Boolean,
+) = RadioAlarm(hour, minute, daily, stationName = "", streamUrl = MUSIC_ALARM_URL)
 
 private fun alarmFor(
     station: RadioStation,

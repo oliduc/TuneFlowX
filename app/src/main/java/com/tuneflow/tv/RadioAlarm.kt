@@ -11,6 +11,9 @@ import com.tuneflow.core.network.radio.radioStream
 import java.util.Calendar
 import java.util.TimeZone
 
+/** Stands for the last queue of music, in place of the address of a radio. */
+internal const val MUSIC_ALARM_URL = "tuneflow:music-queue"
+
 /** The radio that wakes the listener up, at the same time every day or only once. */
 internal data class RadioAlarm(
     val hour: Int,
@@ -22,6 +25,8 @@ internal data class RadioAlarm(
     /** When it rings next, as last planned. */
     val ringsAtMs: Long = 0L,
 ) {
+    val isMusic: Boolean get() = streamUrl == MUSIC_ALARM_URL
+
     val time: String get() = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 
     fun station(): RadioStation =

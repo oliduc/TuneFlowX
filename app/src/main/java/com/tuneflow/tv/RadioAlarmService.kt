@@ -16,7 +16,9 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.tuneflow.core.design.LanguageStore
 import com.tuneflow.core.design.tr
+import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.core.player.PlayerGraph
+import com.tuneflow.core.player.QueueStore
 import com.tuneflow.core.player.TvPlayerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,7 +61,7 @@ class RadioAlarmService : Service() {
             player?.pause()
             stopSelf()
         } else {
-            val name = intent.getStringExtra(EXTRA_NAME).orEmpty()
+            val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifBlank { tr("Music") }
             startForeground(NOTIFICATION_ID, notification(name))
             ring(RadioAlarm(0, 0, false, name, url, intent.getStringExtra(EXTRA_LOGO)))
         }
@@ -82,8 +84,30 @@ class RadioAlarmService : Service() {
         raiseMediaVolume()
         val manager = PlayerGraph.get(applicationContext)
         player = manager
-        manager.playQueue(listOf(alarm.station().toQueueItem(tr("Live"))), 0)
-        manager.wakeUp(WAKE_UP_MS)
+        scope.launch {
+            val queue =
+                if (alarm.isMusic) {
+                    lastQueue()
+                } else {
+                    PlaybackQueue(items = listOf(alarm.station().toQueueItem(tr("Live"))))
+                }
+            if (queue != null) {
+                manager.playQueue(queue.items, queue.currentIndex.coerceIn(0, queue.items.lastIndex))
+                manager.wakeUp(WAKE_UP_MS)
+            }
+            watch(manager, startedAtOnce = queue != null)
+        }
+    }
+
+    /** The music listened to last, kept by the player; null when there is none. */
+    private suspend fun lastQueue(): PlaybackQueue? =
+        QueueStore(applicationContext).queueFlow.first()?.takeIf { it.items.isNotEmpty() }
+
+    /** Follows the alarm: it ends with a pause, and the ringtone takes over if nothing can be heard. */
+    private fun watch(
+        manager: TvPlayerManager,
+        startedAtOnce: Boolean,
+    ) {
         scope.launch {
             manager.isPlaying.first { it }
             stopRingtone()
@@ -92,7 +116,8 @@ class RadioAlarmService : Service() {
             stopSelf()
         }
         scope.launch {
-            delay(RADIO_DEADLINE_MS)
+            // With nothing to play, the ringtone does not wait.
+            delay(if (startedAtOnce) RADIO_DEADLINE_MS else 0L)
             if (!manager.isPlaying.value) {
                 startRingtone()
                 withTimeoutOrNull(RINGTONE_LIMIT_MS) {
@@ -153,7 +178,7 @@ class RadioAlarmService : Service() {
     private fun notification(stationName: String) =
         NotificationCompat.Builder(this, createChannel())
             .setSmallIcon(R.drawable.ic_tuneflow)
-            .setContentTitle(tr("Radio alarm"))
+            .setContentTitle(tr("Alarm"))
             .setContentText(stationName)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -173,7 +198,7 @@ class RadioAlarmService : Service() {
 
     private fun createChannel(): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL, tr("Radio alarm"), NotificationManager.IMPORTANCE_HIGH)
+            val channel = NotificationChannel(CHANNEL, tr("Alarm"), NotificationManager.IMPORTANCE_HIGH)
             // The radio is the sound of the alarm.
             channel.setSound(null, null)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)

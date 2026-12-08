@@ -85,6 +85,7 @@ import com.tuneflow.feature.browse.downloads.DownloadContext
 import com.tuneflow.feature.browse.downloads.Downloads
 import com.tuneflow.feature.browse.downloads.LocalCopy
 import com.tuneflow.feature.browse.downloads.LocalDownloads
+import com.tuneflow.feature.playback.LocalComfortRequest
 import com.tuneflow.feature.playback.LocalFullScreenRequest
 import com.tuneflow.feature.playback.LyricsRepository
 import com.tuneflow.feature.video.VideoViewModel
@@ -1121,6 +1122,7 @@ private fun TuneFlowShell(
         onRequestExit = ::requestAppExit,
     )
 
+    var comfortOpen by remember { mutableStateOf(false) }
     val showFullScreen = {
         if (playbackState.queue.currentItem?.isLive == false && !videoState.hasVisiblePlayer) screensaver.show()
     }
@@ -1133,9 +1135,14 @@ private fun TuneFlowShell(
         )
     CompositionLocalProvider(
         LocalFullScreenRequest provides showFullScreen,
+        LocalComfortRequest provides
+            if (isCompactScreen(LocalConfiguration.current)) ({ comfortOpen = true }) else null,
         LocalFullScreenControls provides fullScreenControls,
         LocalRadio provides radioHost,
     ) {
+        if (comfortOpen) {
+            radioHost.comfort?.let { MusicComfortDialog(it) { comfortOpen = false } }
+        }
         TuneFlowShellLayout(
             currentSection = shellState.currentSection,
             currentDestination = shellState.currentDestination,

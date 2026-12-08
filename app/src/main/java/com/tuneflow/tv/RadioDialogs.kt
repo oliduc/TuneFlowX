@@ -41,7 +41,7 @@ import com.tuneflow.core.network.radio.RadioFilter
 import java.util.Locale
 
 @Composable
-private fun RadioDialog(
+internal fun RadioDialog(
     title: String,
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,

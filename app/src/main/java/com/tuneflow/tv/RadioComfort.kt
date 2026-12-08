@@ -158,15 +158,28 @@ internal fun RadioOnAir(
     }
 }
 
-/** The sleep timer and the sound held in advance. */
+/** The sleep timer and the alarm of the music, in a dialog. */
+@Composable
+internal fun MusicComfortDialog(
+    comfort: RadioComfort,
+    onDismiss: () -> Unit,
+) {
+    val remaining by comfort.sleepRemainingMs.collectAsStateWithLifecycle()
+    RadioDialog(title = tr("Sleep timer and alarm"), onDismiss = onDismiss) {
+        SleepTimerControls(remaining, comfort.setSleepMinutes)
+        RadioAlarmSection(station = null, music = true)
+        RadioButtonLabel(label = tr("Close"), onClick = onDismiss)
+    }
+}
+
+/** The choices of the sleep timer, with the time left when it runs. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun RadioComfortSettings(comfort: RadioComfort) {
-    val remaining by comfort.sleepRemainingMs.collectAsStateWithLifecycle()
-    val prebuffer by comfort.prebufferSeconds.collectAsStateWithLifecycle()
-    val volume by comfort.volumePercent.collectAsStateWithLifecycle()
+internal fun SleepTimerControls(
+    left: Long?,
+    setSleepMinutes: (Int?) -> Unit,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val left = remaining
         Text(
             text = if (left == null) tr("Sleep timer") else tr("Stops in {0}", sleepCountdown(left)),
             style = MaterialTheme.typography.labelLarge,
@@ -178,12 +191,24 @@ internal fun RadioComfortSettings(comfort: RadioComfort) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SLEEP_MINUTES.forEach { minutes ->
-                RadioButtonLabel(label = tr("{0} min", minutes), onClick = { comfort.setSleepMinutes(minutes) })
+                RadioButtonLabel(label = tr("{0} min", minutes), onClick = { setSleepMinutes(minutes) })
             }
             if (left != null) {
-                RadioButtonLabel(label = tr("Cancel timer"), onClick = { comfort.setSleepMinutes(null) })
+                RadioButtonLabel(label = tr("Cancel timer"), onClick = { setSleepMinutes(null) })
             }
         }
+    }
+}
+
+/** The sleep timer and the sound held in advance. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RadioComfortSettings(comfort: RadioComfort) {
+    val remaining by comfort.sleepRemainingMs.collectAsStateWithLifecycle()
+    val prebuffer by comfort.prebufferSeconds.collectAsStateWithLifecycle()
+    val volume by comfort.volumePercent.collectAsStateWithLifecycle()
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SleepTimerControls(remaining, comfort.setSleepMinutes)
         Text(
             text = tr("Buffer before starting"),
             style = MaterialTheme.typography.labelLarge,
