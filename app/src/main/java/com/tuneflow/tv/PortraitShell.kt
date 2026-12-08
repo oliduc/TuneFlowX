@@ -43,7 +43,6 @@ import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
-import com.tuneflow.core.design.currentPageBar
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.player.PlaybackQueue
 import kotlin.math.roundToInt
@@ -273,7 +272,6 @@ private fun BottomMenu(
                     Modifier
                         .weight(if (section == NavSection.Library) 1.3f else 1f)
                         .height(60.dp)
-                        .currentPageBar(isSelected, MaterialTheme.colorScheme.primary)
                         .semantics {
                             role = Role.Tab
                             selected = isSelected
@@ -289,7 +287,7 @@ private fun BottomMenu(
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                     color =
                         if (isSelected) {
-                            MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },

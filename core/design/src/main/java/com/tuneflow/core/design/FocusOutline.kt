@@ -7,11 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -24,9 +20,6 @@ private val FOCUS_WIDTH = 3.dp
 
 // The black line inside keeps the yellow apart from a colored button or a cover picture.
 private val FOCUS_SEPARATION = 1.5.dp
-private val PAGE_BAR_WIDTH = 5.dp
-private val PAGE_BAR_INSET = 4.dp
-private const val PAGE_BAR_HEIGHT_SHARE = 0.64f
 
 /** A yellow outline for the focused element. No other state may use a colored outline. */
 fun Modifier.focusOutline(
@@ -48,22 +41,3 @@ fun Modifier.focusRing(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }
     return onFocusChanged { focused = it.hasFocus }.focusOutline(focused, shape)
 }
-
-/** A short bar on the left of the menu entry whose page is shown. */
-fun Modifier.currentPageBar(
-    visible: Boolean,
-    color: Color,
-): Modifier =
-    drawWithContent {
-        drawContent()
-        if (visible) {
-            val width = PAGE_BAR_WIDTH.toPx()
-            val height = size.height * PAGE_BAR_HEIGHT_SHARE
-            drawRoundRect(
-                color = color,
-                topLeft = Offset(PAGE_BAR_INSET.toPx(), (size.height - height) / 2),
-                size = Size(width, height),
-                cornerRadius = CornerRadius(width / 2),
-            )
-        }
-    }

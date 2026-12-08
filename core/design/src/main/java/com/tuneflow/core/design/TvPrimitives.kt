@@ -2,7 +2,6 @@ package com.tuneflow.core.design
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -13,13 +12,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -193,18 +189,6 @@ fun TuneFlowTrackRow(
                 },
             label = "track-row-background",
         )
-    val indicatorWidth by
-        animateDpAsState(
-            targetValue = if (selected) 4.dp else 0.dp,
-            animationSpec =
-                if (motion.enabled) {
-                    tween(durationMillis = motion.focusGainDurationMs, easing = FastOutSlowInEasing)
-                } else {
-                    snap()
-                },
-            label = "track-row-indicator",
-        )
-
     Box(
         modifier =
             modifier
@@ -225,16 +209,6 @@ fun TuneFlowTrackRow(
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
-        if (indicatorWidth > 0.dp) {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .width(indicatorWidth)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(topEnd = 2.dp, bottomEnd = 2.dp)),
-            )
-        }
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(start = TuneFlowSpacing.m),

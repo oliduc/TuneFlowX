@@ -79,7 +79,6 @@ import com.tuneflow.core.design.TuneFlowImmersiveColors
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
-import com.tuneflow.core.design.currentPageBar
 import com.tuneflow.core.design.fingerTarget
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
@@ -694,7 +693,6 @@ private fun NavRailItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .currentPageBar(selected, MaterialTheme.colorScheme.primary)
                 .semantics {
                     role = Role.Tab
                     this.selected = selected
@@ -715,7 +713,12 @@ private fun NavRailItem(
         Text(
             text = label,
             style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-            color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            color =
+                when {
+                    selected -> MaterialTheme.colorScheme.primary
+                    active -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
             maxLines = 1,
         )
     }
@@ -770,7 +773,6 @@ internal fun NowPlayingRailWidget(
                     },
                 )
                 .focusOutline(focused, TuneFlowShapes.card, restingColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f))
-                .currentPageBar(selected, MaterialTheme.colorScheme.primary)
                 .then(if (interactive) Modifier.clickable(onClick = onClick) else Modifier)
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
