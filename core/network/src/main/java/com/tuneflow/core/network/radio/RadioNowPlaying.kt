@@ -16,6 +16,8 @@ data class NowOnAir(
     val song: String? = null,
     val artist: String? = null,
     val show: String? = null,
+    /** The page of the show on the site of the station, to listen to it again. */
+    val replayUrl: String? = null,
 )
 
 /** What the stream itself announces, usually "Artist - Title". */
@@ -36,10 +38,6 @@ private val RADIO_FRANCE_NUMBERS =
 
 /** The number Radio France gives to the station of a stream, for its main stations. */
 fun radioFranceNumber(streamUrl: String): Int? = RADIO_FRANCE_STREAM.find(streamUrl)?.let { RADIO_FRANCE_NUMBERS[it.groupValues[1]] }
-
-/** The page of podcasts of a Radio France station; null for a radio that is not one of them. */
-fun radioFrancePodcastPage(streamUrl: String): String? =
-    RADIO_FRANCE_STREAM.find(streamUrl)?.let { "https://www.radiofrance.fr/${it.groupValues[1]}/podcasts" }
 
 /** The programme Radio France publishes for its stations. */
 class RadioFranceProgramme internal constructor(
@@ -88,13 +86,17 @@ internal fun parseLiveMeta(
             song = song.text("title"),
             artist = song.text("authors"),
             show = top.takeIf { it !== song }?.text("titleConcept"),
+            replayUrl = top.replayUrl(),
         )
     } else {
         val deepest = current.last()
         val show = listOfNotNull(deepest.text("titleConcept"), deepest.text("title")).distinct().joinToString(" · ")
-        NowOnAir(show = show).takeIf { show.isNotEmpty() }
+        NowOnAir(show = show, replayUrl = top.replayUrl()).takeIf { show.isNotEmpty() }
     }
 }
+
+/** The page of the step on the site of Radio France, when it has one. */
+private fun JsonObject.replayUrl(): String? = text("path")?.trim('/')?.let { "https://www.radiofrance.fr/$it" }
 
 private fun JsonElement.primitiveText(): String? = takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf(String::isNotEmpty)
 

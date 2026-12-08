@@ -447,7 +447,7 @@ internal val FrenchTranslations: Map<String, String> =
         "Most listened" to "Les plus écoutées",
         "Remove {0} from my radios" to "Retirer {0} de mes radios",
         "Add {0} to my radios" to "Ajouter {0} à mes radios",
-        "Podcasts of this radio" to "Podcasts de cette radio",
+        "Replay of the show" to "Replay de l’émission",
         "Reconnecting…" to "Reconnexion…",
         "Connecting…" to "Connexion…",
         "This radio cannot be reached." to "Cette radio ne répond pas.",

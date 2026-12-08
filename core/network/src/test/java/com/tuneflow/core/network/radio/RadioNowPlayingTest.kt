@@ -8,15 +8,16 @@ class RadioNowPlayingTest {
     private val programme =
         """
         {"steps":{
-          "a":{"start":100,"end":200,"depth":1,"title":"The show","titleConcept":"Concept"},
+          "a":{"start":100,"end":200,"depth":1,"title":"The show","titleConcept":"Concept","path":"franceinter/podcasts/the-show"},
           "b":{"start":120,"end":150,"depth":2,"embedType":"song","title":"Song","authors":"Artist"}
         }}
         """
 
     @Test
     fun theSongGoingOnComesWithItsShow() {
-        assertEquals(NowOnAir("Song", "Artist", "Concept"), parseLiveMeta(programme, 130))
-        assertEquals(NowOnAir(show = "Concept · The show"), parseLiveMeta(programme, 160))
+        val replay = "https://www.radiofrance.fr/franceinter/podcasts/the-show"
+        assertEquals(NowOnAir("Song", "Artist", "Concept", replay), parseLiveMeta(programme, 130))
+        assertEquals(NowOnAir(show = "Concept · The show", replayUrl = replay), parseLiveMeta(programme, 160))
         assertNull(parseLiveMeta(programme, 300))
         assertNull(parseLiveMeta("not a programme", 130))
     }
