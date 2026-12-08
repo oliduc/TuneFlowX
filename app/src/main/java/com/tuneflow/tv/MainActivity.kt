@@ -20,6 +20,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -32,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
@@ -73,6 +77,7 @@ import com.tuneflow.core.network.TrackStreamOptions
 import com.tuneflow.core.network.UpdateChannel
 import com.tuneflow.core.player.FLAC_AUDIO_MIME_TYPE
 import com.tuneflow.core.player.MPEG_AUDIO_MIME_TYPE
+import com.tuneflow.core.player.PlaybackPhase
 import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.core.player.PlayerGraph
 import com.tuneflow.core.player.QueueItem
@@ -1143,62 +1148,68 @@ private fun TuneFlowShell(
         if (comfortOpen) {
             radioHost.comfort?.let { MusicComfortDialog(it) { comfortOpen = false } }
         }
-        TuneFlowShellLayout(
-            currentSection = shellState.currentSection,
-            currentDestination = shellState.currentDestination,
-            navigationDepth = shellState.backStack.size,
-            premiumFeaturesEnabled = BuildConfig.PREMIUM_FEATURES_ENABLED,
-            showNowPlaying = shellState.showNowPlaying,
-            username = session?.username.orEmpty(),
-            currentTimeText = navClockText,
-            playbackQueue = playbackState.queue,
-            playbackPositionMs = playbackPositionMs,
-            screensaverActive = screensaverState.active,
-            lyricsState = lyricsState,
-            homeViewModel = homeViewModel,
-            favoriteStore = favoriteStore,
-            playlistFavoriteStore = playlistFavoriteStore,
-            recentPlaylistIds = recentPlaylistIds,
-            albumsViewModel = albumsViewModel,
-            homeCategoryViewModel = homeCategoryViewModel,
-            albumDetailViewModel = albumDetailViewModel,
-            artistDetailViewModel = artistDetailViewModel,
-            playlistsViewModel = playlistsViewModel,
-            searchViewModel = searchViewModel,
-            playbackViewModel = playbackViewModel,
-            videoViewModel = videoViewModel,
-            videoState = videoState,
-            videoOverlayHost = videoOverlayHost,
-            preselectedPlaylistId = shellState.preselectedPlaylistId,
-            focusRestoreTarget = shellState.pendingFocusRestore,
-            streamModeLabel = streamModeLabel(playbackState.queue.currentItem, preferDirectWithFallback),
-            autoFocusNowPlayingTransport = shellState.autoFocusNowPlayingTransport,
-            onSectionSelected = navigationActions::openSection,
-            onNowPlaying = navigationActions::openNowPlaying,
-            onCycleStreamMode = ::cycleStreamMode,
-            onNowPlayingAutoFocusConsumed = { updateShellState { it.consumeNowPlayingTransportFocus() } },
-            onFocusRestoreConsumed = { updateShellState { it.consumeFocusRestore() } },
-            onOpenAlbum = navigationActions::openAlbum,
-            onOpenArtist = navigationActions::openArtist,
-            onOpenSection = navigationActions::openSection,
-            onOpenLibrary = navigationActions::openLibrary,
-            onOpenHomeCategory = navigationActions::openHomeCategory,
-            onOpenPlaylist = navigationActions::openPlaylist,
-            onPreselectedPlaylistConsumed = { updateShellState { it.consumePreselectedPlaylist() } },
-            onOpenNowPlaying = navigationActions::openNowPlaying,
-            onPlayTracks = { tracks, index -> playTracks(tracks, index) },
-            onShuffleTracks = { tracks -> shuffleTracks(tracks) },
-            onPlayPlaylistTracks = { playlistId, playlistName, tracks, index ->
-                playTracks(tracks, index, playlistId, playlistName)
-            },
-            onShufflePlaylistTracks = { playlistId, playlistName, tracks ->
-                shuffleTracks(tracks, playlistId, playlistName)
-            },
-            showExitPrompt = shellState.showExitPrompt,
-            favoriteErrorMessage = favoriteError?.message,
-            appVersionName = appVersionName,
-            onOpenAbout = onOpenAbout,
-        )
+        Box(Modifier.fillMaxSize()) {
+            TuneFlowShellLayout(
+                currentSection = shellState.currentSection,
+                currentDestination = shellState.currentDestination,
+                navigationDepth = shellState.backStack.size,
+                premiumFeaturesEnabled = BuildConfig.PREMIUM_FEATURES_ENABLED,
+                showNowPlaying = shellState.showNowPlaying,
+                username = session?.username.orEmpty(),
+                currentTimeText = navClockText,
+                playbackQueue = playbackState.queue,
+                playbackPositionMs = playbackPositionMs,
+                screensaverActive = screensaverState.active,
+                lyricsState = lyricsState,
+                homeViewModel = homeViewModel,
+                favoriteStore = favoriteStore,
+                playlistFavoriteStore = playlistFavoriteStore,
+                recentPlaylistIds = recentPlaylistIds,
+                albumsViewModel = albumsViewModel,
+                homeCategoryViewModel = homeCategoryViewModel,
+                albumDetailViewModel = albumDetailViewModel,
+                artistDetailViewModel = artistDetailViewModel,
+                playlistsViewModel = playlistsViewModel,
+                searchViewModel = searchViewModel,
+                playbackViewModel = playbackViewModel,
+                videoViewModel = videoViewModel,
+                videoState = videoState,
+                videoOverlayHost = videoOverlayHost,
+                preselectedPlaylistId = shellState.preselectedPlaylistId,
+                focusRestoreTarget = shellState.pendingFocusRestore,
+                streamModeLabel = streamModeLabel(playbackState.queue.currentItem, preferDirectWithFallback),
+                autoFocusNowPlayingTransport = shellState.autoFocusNowPlayingTransport,
+                onSectionSelected = navigationActions::openSection,
+                onNowPlaying = navigationActions::openNowPlaying,
+                onCycleStreamMode = ::cycleStreamMode,
+                onNowPlayingAutoFocusConsumed = { updateShellState { it.consumeNowPlayingTransportFocus() } },
+                onFocusRestoreConsumed = { updateShellState { it.consumeFocusRestore() } },
+                onOpenAlbum = navigationActions::openAlbum,
+                onOpenArtist = navigationActions::openArtist,
+                onOpenSection = navigationActions::openSection,
+                onOpenLibrary = navigationActions::openLibrary,
+                onOpenHomeCategory = navigationActions::openHomeCategory,
+                onOpenPlaylist = navigationActions::openPlaylist,
+                onPreselectedPlaylistConsumed = { updateShellState { it.consumePreselectedPlaylist() } },
+                onOpenNowPlaying = navigationActions::openNowPlaying,
+                onPlayTracks = { tracks, index -> playTracks(tracks, index) },
+                onShuffleTracks = { tracks -> shuffleTracks(tracks) },
+                onPlayPlaylistTracks = { playlistId, playlistName, tracks, index ->
+                    playTracks(tracks, index, playlistId, playlistName)
+                },
+                onShufflePlaylistTracks = { playlistId, playlistName, tracks ->
+                    shuffleTracks(tracks, playlistId, playlistName)
+                },
+                showExitPrompt = shellState.showExitPrompt,
+                favoriteErrorMessage = favoriteError?.message,
+                appVersionName = appVersionName,
+                onOpenAbout = onOpenAbout,
+            )
+            ReconnectIndicator(
+                buffering = playbackState.playbackStatus.let { it.expectedToPlay && it.phase == PlaybackPhase.Buffering },
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
     }
 }
 

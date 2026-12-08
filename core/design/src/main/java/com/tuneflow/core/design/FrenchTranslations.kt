@@ -459,6 +459,7 @@ internal val FrenchTranslations: Map<String, String> =
         "Alarm at {0} · {1}" to "Réveil à {0} · {1}",
         "Wake me with this radio" to "Me réveiller avec cette radio",
         "Wake me with my music" to "Me réveiller avec ma musique",
+        "Reconnecting…" to "Reconnexion…",
         "Sleep timer and alarm" to "Minuterie et réveil",
         "Alarm" to "Réveil",
         "Music" to "Musique",
