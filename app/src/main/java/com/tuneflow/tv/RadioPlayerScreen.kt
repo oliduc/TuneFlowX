@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.InitialFocusEffect
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
@@ -160,21 +163,21 @@ private fun RadioTransport(
     // While reconnecting, the button still stops the radio.
     val wanted = state.isPlaying || state.playbackStatus.expectedToPlay
     Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m), verticalAlignment = Alignment.CenterVertically) {
-        RadioTransportButton("|◀", tr("Previous radio"), viewModel::previous)
+        RadioTransportButton(TuneFlowIcons.SkipPrevious, tr("Previous radio"), viewModel::previous)
         RadioTransportButton(
-            symbol = if (wanted) "❚❚" else "▶",
+            icon = if (wanted) TuneFlowIcons.Pause else TuneFlowIcons.Play,
             label = tr(if (wanted) "Pause" else "Play"),
             onClick = { if (wanted) viewModel.pause() else viewModel.play() },
             accent = true,
             modifier = Modifier.focusRequester(playFocus),
         )
-        RadioTransportButton("▶|", tr("Next radio"), viewModel::next)
+        RadioTransportButton(TuneFlowIcons.SkipNext, tr("Next radio"), viewModel::next)
     }
 }
 
 @Composable
 private fun RadioTransportButton(
-    symbol: String,
+    icon: ImageVector,
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -187,10 +190,11 @@ private fun RadioTransportButton(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(if (accent) 76.dp else 60.dp).semantics { contentDescription = label },
     ) {
-        Text(
-            text = symbol,
-            style = MaterialTheme.typography.titleLarge,
-            color = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(if (accent) 36.dp else 28.dp),
+            tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         )
     }
 }

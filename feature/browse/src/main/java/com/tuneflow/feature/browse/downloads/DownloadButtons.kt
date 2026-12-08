@@ -4,6 +4,8 @@ package com.tuneflow.feature.browse.downloads
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.SessionData
@@ -45,13 +48,6 @@ internal fun TrackDownloadButton(
     val entries by context.downloads.index.entries.collectAsStateWithLifecycle()
     val key = downloadKey(downloadAccount(context.session), track.id)
     val state = entries.firstOrNull { it.key == key }?.state
-    val symbol =
-        when (state) {
-            null -> "↓"
-            DownloadState.Queued, DownloadState.Downloading -> "…"
-            DownloadState.Done -> "✓"
-            DownloadState.Failed -> "!"
-        }
     val description =
         when (state) {
             null -> tr("Download {0}", track.title)
@@ -78,17 +74,28 @@ internal fun TrackDownloadButton(
         contentPadding = PaddingValues(0.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = symbol,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color =
-                if (state == DownloadState.Done) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-        )
+        val tint =
+            if (state == DownloadState.Done) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        when (state) {
+            DownloadState.Queued, DownloadState.Downloading ->
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = tint)
+            else ->
+                Icon(
+                    imageVector =
+                        when (state) {
+                            DownloadState.Done -> TuneFlowIcons.Check
+                            DownloadState.Failed -> TuneFlowIcons.Refresh
+                            else -> TuneFlowIcons.Download
+                        },
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = tint,
+                )
+        }
     }
 }
 

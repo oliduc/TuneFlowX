@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -64,8 +63,8 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -74,7 +73,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,7 +81,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -100,6 +97,7 @@ import com.tuneflow.core.design.TrackRowFocusTarget
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowFocusColor
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowTrackRow
@@ -2616,11 +2614,11 @@ private fun PlaylistFavoriteButton(
         contentPadding = PaddingValues(0.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = if (isFavorite) "★" else "☆",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color =
+        Icon(
+            imageVector = if (isFavorite) TuneFlowIcons.Star else TuneFlowIcons.StarOutline,
+            contentDescription = null,
+            modifier = Modifier.size(26.dp),
+            tint =
                 if (isFavorite) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -2744,7 +2742,7 @@ private fun BrowseActionButton(
 @Composable
 private fun BrowsePlayIcon(modifier: Modifier = Modifier) {
     BrowseActionIcon(
-        drawableRes = R.drawable.browse_play_action,
+        icon = TuneFlowIcons.Play,
         contentDescription = tr("Play"),
         modifier = modifier,
     )
@@ -2753,7 +2751,7 @@ private fun BrowsePlayIcon(modifier: Modifier = Modifier) {
 @Composable
 private fun BrowsePauseIcon(modifier: Modifier = Modifier) {
     BrowseActionIcon(
-        drawableRes = R.drawable.browse_pause_action,
+        icon = TuneFlowIcons.Pause,
         contentDescription = tr("Pause"),
         modifier = modifier,
     )
@@ -2762,7 +2760,7 @@ private fun BrowsePauseIcon(modifier: Modifier = Modifier) {
 @Composable
 private fun BrowseShuffleIcon(modifier: Modifier = Modifier) {
     BrowseActionIcon(
-        drawableRes = R.drawable.browse_shuffle_action,
+        icon = TuneFlowIcons.Shuffle,
         contentDescription = tr("Shuffle"),
         modifier = modifier,
     )
@@ -2770,25 +2768,14 @@ private fun BrowseShuffleIcon(modifier: Modifier = Modifier) {
 
 @Composable
 private fun BrowseActionIcon(
-    drawableRes: Int,
+    icon: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val painter = painterResource(id = drawableRes)
-    val intrinsicSize = painter.intrinsicSize
-    val aspectRatio =
-        if (intrinsicSize.width > 0f && intrinsicSize.height > 0f) {
-            intrinsicSize.width / intrinsicSize.height
-        } else {
-            1f
-        }
-    val iconSize = if (aspectRatio >= 1f) 28.dp else 30.dp
-
-    Image(
-        painter = painter,
+    Icon(
+        imageVector = icon,
         contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(androidx.compose.material3.LocalContentColor.current),
-        modifier = modifier.size(iconSize),
+        modifier = modifier.size(28.dp),
     )
 }
 

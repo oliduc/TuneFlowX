@@ -55,6 +55,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -977,10 +978,11 @@ private fun VideoTextButton(
 
 @Composable
 fun VideoControlIconButton(
-    iconResId: Int,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconResId: Int? = null,
+    icon: ImageVector? = null,
     accent: Boolean = false,
     enabled: Boolean = true,
     stateDescription: String? = null,
@@ -1015,12 +1017,17 @@ fun VideoControlIconButton(
                 }
                 .then(if (requestsOwnFocus) Modifier.focusRequester(requester) else Modifier),
     ) {
-        Icon(
-            painter = painterResource(iconResId),
-            contentDescription = null,
-            modifier = Modifier.size(30.dp),
-            tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        )
+        val tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+        if (icon != null) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = tint)
+        } else if (iconResId != null) {
+            Icon(
+                painter = painterResource(iconResId),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = tint,
+            )
+        }
     }
 }
 

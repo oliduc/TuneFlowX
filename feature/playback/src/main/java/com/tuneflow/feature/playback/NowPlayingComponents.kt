@@ -71,6 +71,7 @@ import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TrackFavoriteButton
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.animateTuneFlowFocusScale
@@ -537,10 +538,11 @@ internal fun StreamControlRow(
                 contentPadding = PaddingValues(0.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = "zZ",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                Icon(
+                    imageVector = TuneFlowIcons.Moon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -691,15 +693,15 @@ private fun PlaybackModeIconButton(
     playbackMode: PlaybackMode,
     onClick: () -> Unit,
 ) {
-    val (iconRes, active) =
+    val (icon, active) =
         when (playbackMode) {
-            PlaybackMode.Default -> R.drawable.shuffle_disabled to false
-            PlaybackMode.Shuffle -> R.drawable.shuffle_enabled to true
-            PlaybackMode.Loop -> R.drawable.loop_enabled to true
+            PlaybackMode.Default -> TuneFlowIcons.Shuffle to false
+            PlaybackMode.Shuffle -> TuneFlowIcons.Shuffle to true
+            PlaybackMode.Loop -> TuneFlowIcons.Repeat to true
         }
 
     VideoControlIconButton(
-        iconResId = iconRes,
+        icon = icon,
         contentDescription = tr("Playback mode"),
         stateDescription =
             when (playbackMode) {
@@ -721,7 +723,7 @@ private fun QueueToggleIconButton(
     onRequestedFocusApplied: () -> Unit,
 ) {
     VideoControlIconButton(
-        iconResId = if (active) R.drawable.tracklist_enabled else R.drawable.tracklist_disabled,
+        icon = TuneFlowIcons.QueueList,
         contentDescription = tr("Track list"),
         stateDescription = if (active) tr("Expanded") else tr("Collapsed"),
         accent = active,

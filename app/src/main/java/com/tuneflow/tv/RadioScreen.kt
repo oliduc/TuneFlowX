@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -52,6 +54,7 @@ import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowFocusableCard
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
@@ -327,7 +330,7 @@ private fun RadioRowText(
 
 @Composable
 private fun RadioSymbolButton(
-    symbol: String,
+    icon: ImageVector,
     label: String,
     onClick: () -> Unit,
     accent: Boolean = false,
@@ -339,10 +342,11 @@ private fun RadioSymbolButton(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(48.dp).semantics { contentDescription = label },
     ) {
-        Text(
-            text = symbol,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -357,9 +361,9 @@ private fun RadioOrganiser(
         itemsIndexed(stations, key = { _, station -> station.id }) { _, station ->
             Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs), verticalAlignment = Alignment.CenterVertically) {
                 RadioRowText(station, "", Modifier.weight(1f))
-                RadioSymbolButton("↑", tr("Move up {0}", station.name), { viewModel.move(station.id, -1) })
-                RadioSymbolButton("↓", tr("Move down {0}", station.name), { viewModel.move(station.id, 1) })
-                RadioSymbolButton("✕", tr("Remove {0}", station.name), { viewModel.remove(station) })
+                RadioSymbolButton(TuneFlowIcons.ArrowUp, tr("Move up {0}", station.name), { viewModel.move(station.id, -1) })
+                RadioSymbolButton(TuneFlowIcons.ArrowDown, tr("Move down {0}", station.name), { viewModel.move(station.id, 1) })
+                RadioSymbolButton(TuneFlowIcons.Close, tr("Remove {0}", station.name), { viewModel.remove(station) })
             }
         }
         item(key = "add-address") { RadioButtonLabel(tr("Add by address"), viewModel::openAddition, Modifier.fillMaxWidth()) }
@@ -450,7 +454,7 @@ private fun RadioExplorer(
                     RadioRowText(station, detail.joinToString(" • "))
                 }
                 RadioSymbolButton(
-                    symbol = if (listed) "♥" else "♡",
+                    icon = if (listed) TuneFlowIcons.Heart else TuneFlowIcons.HeartOutline,
                     label = tr(if (listed) "Remove {0} from my radios" else "Add {0} to my radios", station.name),
                     onClick = { viewModel.toggle(station) },
                     accent = listed,

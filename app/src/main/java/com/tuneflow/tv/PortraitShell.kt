@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.currentPageBar
@@ -195,13 +198,13 @@ private fun MiniPlayer(
                 }
             }
             MiniPlayerButton(
-                symbol = if (isPlaying) "❚❚" else "▶",
+                icon = if (isPlaying) TuneFlowIcons.Pause else TuneFlowIcons.Play,
                 label = tr(if (isPlaying) "Pause" else "Play"),
                 accent = true,
                 onClick = onTogglePlayPause,
             )
             MiniPlayerButton(
-                symbol = "▶❘",
+                icon = TuneFlowIcons.SkipNext,
                 label = tr(if (item.isLive) "Next radio" else "Next track"),
                 accent = false,
                 onClick = onNext,
@@ -231,7 +234,7 @@ private fun MiniPlayerProgress(
 
 @Composable
 private fun MiniPlayerButton(
-    symbol: String,
+    icon: ImageVector,
     label: String,
     accent: Boolean,
     onClick: () -> Unit,
@@ -242,10 +245,11 @@ private fun MiniPlayerButton(
         accent = accent,
         contentPadding = PaddingValues(0.dp),
     ) {
-        Text(
-            text = symbol,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+            tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
         )
     }
 }
