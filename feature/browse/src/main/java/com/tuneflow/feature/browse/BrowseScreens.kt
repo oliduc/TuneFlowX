@@ -528,7 +528,13 @@ fun ArtistDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     // Room for a focused tile to grow without being cut.
-                    contentPadding = PaddingValues(start = TuneFlowSpacing.xs, top = TuneFlowSpacing.xs, end = TuneFlowSpacing.xs, bottom = 32.dp),
+                    contentPadding =
+                        PaddingValues(
+                            start = TuneFlowSpacing.xs,
+                            top = TuneFlowSpacing.xs,
+                            end = TuneFlowSpacing.xs,
+                            bottom = 32.dp,
+                        ),
                 ) {
                     itemsIndexed(artist.albums, key = { _, album -> album.id }) { index, album ->
                         ArtistAlbumTile(

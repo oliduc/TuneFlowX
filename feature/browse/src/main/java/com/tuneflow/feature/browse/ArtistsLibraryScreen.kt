@@ -50,28 +50,6 @@ import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.ArtistSummary
 import com.tuneflow.core.network.TrackSummary
 
-/** The orders in which the artists can be listed. */
-enum class ArtistSort(val label: String) {
-    NameAscending("Name A–Z"),
-    NameDescending("Name Z–A"),
-    AlbumsDescending("Most albums"),
-    AlbumsAscending("Fewest albums"),
-}
-
-/** The artists in the order chosen; those with as many albums are put by name. */
-fun sortArtists(
-    artists: List<ArtistSummary>,
-    sort: ArtistSort,
-): List<ArtistSummary> {
-    val byName = compareBy<ArtistSummary, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
-    return when (sort) {
-        ArtistSort.NameAscending -> artists.sortedWith(byName)
-        ArtistSort.NameDescending -> artists.sortedWith(byName.reversed())
-        ArtistSort.AlbumsDescending -> artists.sortedWith(compareByDescending<ArtistSummary> { it.albumCount }.then(byName))
-        ArtistSort.AlbumsAscending -> artists.sortedWith(compareBy<ArtistSummary> { it.albumCount }.then(byName))
-    }
-}
-
 /**
  * The artists of the library, each with a picture and the number of its albums.
  * Choosing an artist plays all of their songs; the round button on the picture shuffles them.
@@ -98,7 +76,13 @@ fun ArtistsLibraryScreen(
                     horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     // Room for a focused tile to grow without being cut.
-                    contentPadding = PaddingValues(start = TuneFlowSpacing.xs, top = TuneFlowSpacing.xs, end = TuneFlowSpacing.xs, bottom = 32.dp),
+                    contentPadding =
+                        PaddingValues(
+                            start = TuneFlowSpacing.xs,
+                            top = TuneFlowSpacing.xs,
+                            end = TuneFlowSpacing.xs,
+                            bottom = 32.dp,
+                        ),
                 ) {
                     items(sorted, key = { it.id }) { artist ->
                         ArtistLibraryTile(
@@ -135,7 +119,10 @@ private fun ArtistSortRow(
     current: ArtistSort,
     onSelect: (ArtistSort) -> Unit,
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), contentPadding = PaddingValues(horizontal = TuneFlowSpacing.xs)) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.xs),
+    ) {
         items(ArtistSort.entries) { option ->
             TuneFlowActionSurface(
                 onClick = { onSelect(option) },

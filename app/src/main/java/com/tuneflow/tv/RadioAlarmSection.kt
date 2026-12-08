@@ -127,7 +127,7 @@ internal fun RadioAlarmSection(
                 if (station != null && station.stream.url != set.streamUrl) {
                     RadioButtonLabel(
                         label = tr("Wake me with this radio"),
-                    maxLines = 2,
+                        maxLines = 2,
                         onClick = { plan(alarmFor(station, set.hour, set.minute, set.daily)) },
                     )
                 }
