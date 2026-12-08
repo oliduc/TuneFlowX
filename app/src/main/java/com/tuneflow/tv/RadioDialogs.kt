@@ -106,13 +106,14 @@ internal fun RadioButtonLabel(
     modifier: Modifier = Modifier,
     accent: Boolean = false,
     selected: Boolean = false,
+    maxLines: Int = 1,
 ) {
     TuneFlowActionSurface(onClick = onClick, modifier = modifier, accent = accent, selected = selected) {
         Text(
             text = label,
             style = MaterialTheme.typography.titleSmall,
             color = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            maxLines = maxLines,
         )
     }
 }

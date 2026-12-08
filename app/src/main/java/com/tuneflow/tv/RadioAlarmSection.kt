@@ -110,12 +110,14 @@ internal fun RadioAlarmSection(
             if (set == null && station != null) {
                 RadioButtonLabel(
                     label = tr("Wake me with this radio"),
+                    maxLines = 2,
                     onClick = { chooseTime(alarmFor(station, DEFAULT_ALARM_HOUR, 0, daily = false)) },
                 )
             }
             if (music && (set == null || !set.isMusic)) {
                 RadioButtonLabel(
                     label = tr("Wake me with my music"),
+                    maxLines = 2,
                     onClick = { chooseTime(musicAlarm(set?.hour ?: DEFAULT_ALARM_HOUR, set?.minute ?: 0, set?.daily ?: false)) },
                 )
             }
@@ -125,6 +127,7 @@ internal fun RadioAlarmSection(
                 if (station != null && station.stream.url != set.streamUrl) {
                     RadioButtonLabel(
                         label = tr("Wake me with this radio"),
+                    maxLines = 2,
                         onClick = { plan(alarmFor(station, set.hour, set.minute, set.daily)) },
                     )
                 }
