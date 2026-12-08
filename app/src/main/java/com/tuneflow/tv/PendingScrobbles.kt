@@ -9,11 +9,12 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.google.gson.Gson
-import com.google.gson.JsonParseException
 import com.tuneflow.core.network.SessionStore
 import com.tuneflow.core.player.ScrobbleSubmission
 import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 private const val MAX_PENDING = 500
@@ -33,13 +34,12 @@ internal interface PendingScrobbles {
 internal class StoredPendingScrobbles(context: Context) : PendingScrobbles {
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences("tuneflow_pending_scrobbles", Context.MODE_PRIVATE)
-    private val gson = Gson()
     private val lock = Any()
 
     override fun add(submission: ScrobbleSubmission) {
         synchronized(lock) {
             val next = (read() + submission).distinct().takeLast(MAX_PENDING)
-            preferences.edit().putString(KEY, gson.toJson(next)).apply()
+            preferences.edit().putString(KEY, write(next)).apply()
         }
         schedule(appContext)
     }
@@ -48,14 +48,28 @@ internal class StoredPendingScrobbles(context: Context) : PendingScrobbles {
 
     override fun remove(submission: ScrobbleSubmission) {
         synchronized(lock) {
-            preferences.edit().putString(KEY, gson.toJson(read() - submission)).apply()
+            preferences.edit().putString(KEY, write(read() - submission)).apply()
         }
     }
 
+    private fun write(plays: List<ScrobbleSubmission>): String =
+        JSONArray(
+            plays.map { play ->
+                JSONObject()
+                    .put("account", play.accountKey)
+                    .put("track", play.trackId)
+                    .put("started", play.startedAtEpochMs)
+            },
+        ).toString()
+
     private fun read(): List<ScrobbleSubmission> =
         try {
-            preferences.getString(KEY, null)?.let { gson.fromJson(it, Array<ScrobbleSubmission>::class.java)?.toList() }.orEmpty()
-        } catch (_: JsonParseException) {
+            val stored = JSONArray(preferences.getString(KEY, null) ?: "[]")
+            (0 until stored.length()).map { position ->
+                val play = stored.getJSONObject(position)
+                ScrobbleSubmission(play.getString("account"), play.getString("track"), play.getLong("started"))
+            }
+        } catch (_: JSONException) {
             emptyList()
         }
 

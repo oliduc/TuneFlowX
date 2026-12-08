@@ -16,7 +16,7 @@ import java.net.URI
 private const val CACHE_LIMIT_BYTES = 500L * 1024L * 1024L
 
 /** What has been played from the server is kept on the device, up to a limit, and played again from there. */
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 object PlaybackCache {
     @Volatile
     private var cache: SimpleCache? = null

@@ -79,12 +79,14 @@ internal class NavidromeScrobbleReporter(
 }
 
 /** A server out of reach, or in trouble, may answer later; a refusal will not change. */
-private fun NetworkResult.Error.canBeRetried(): Boolean =
-    kind == NetworkErrorKind.Network ||
+private fun NetworkResult.Error.canBeRetried(): Boolean {
+    val status = httpCode
+    return kind == NetworkErrorKind.Network ||
         (
             kind == NetworkErrorKind.Http &&
-                (httpCode == null || httpCode >= SERVER_ERROR_FROM || httpCode == REQUEST_TIMEOUT || httpCode == TOO_MANY_REQUESTS)
+                (status == null || status >= SERVER_ERROR_FROM || status == REQUEST_TIMEOUT || status == TOO_MANY_REQUESTS)
         )
+}
 
 private fun SessionData.accountKey(): String = "${NetworkFactory.normalizeBaseUrl(serverUrl)}\u0000$username"
 
