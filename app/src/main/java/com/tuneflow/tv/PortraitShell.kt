@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.currentPageBar
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.player.PlaybackQueue
@@ -72,8 +73,8 @@ internal fun PortraitShell(
         if (!videoInBar) onVideoViewportBoundsChanged(null)
     }
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = TuneFlowSpacing.s),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
     ) {
         if (!showNowPlaying) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -149,8 +150,8 @@ private fun MiniPlayer(
                 .background(MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(TuneFlowSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -163,7 +164,7 @@ private fun MiniPlayer(
                             contentDescription =
                                 tr("Now Playing: {0} by {1}. Select to open player.", item.title, item.artist)
                         },
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TuneFlowArtwork(
@@ -256,8 +257,8 @@ private fun BottomMenu(
     onSectionSelected: (NavSection) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = TuneFlowSpacing.xxs),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
     ) {
         NavSection.entries.forEach { section ->
             val label = tr(section.title)

@@ -66,6 +66,7 @@ import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowFocusColor
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.animateTuneFlowFocusScale
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
@@ -141,8 +142,8 @@ fun LoginScreen(
                                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f),
                                     shape = TuneFlowShapes.panel,
                                 )
-                                .padding(22.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                .padding(TuneFlowSpacing.l),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     ) {
                         Text(
                             text = tr("Sign in"),
@@ -207,7 +208,7 @@ fun LoginScreen(
                     // Scrolls, so that every field stays reachable above the keyboard.
                     Column(
                         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         brand()
@@ -221,7 +222,7 @@ fun LoginScreen(
                     ) {
                         Column(
                             modifier = Modifier.weight(1.25f),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                         ) {
                             brand()
                         }
@@ -257,7 +258,7 @@ private fun LoginScaledContent(
 private fun LoginSafeArea(content: @Composable BoxScope.() -> Unit) {
     val margins =
         if (LocalPortraitScreen.current) {
-            Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 12.dp)
+            Modifier.safeDrawingPadding().padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s)
         } else {
             Modifier.padding(horizontal = 48.dp, vertical = 27.dp)
         }
@@ -422,9 +423,9 @@ private fun DisplayLoginField(
                 .onFocusChanged { onFocusedChange(it.hasFocus) }
                 .focusable()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
@@ -478,7 +479,7 @@ private fun LoginActionButton(
         modifier = Modifier.fillMaxWidth(),
         accent = true,
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(

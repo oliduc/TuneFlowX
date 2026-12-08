@@ -15,11 +15,11 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.tuneflow.core.design.LocalCompactScreen
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.radio.NowOnAir
 import com.tuneflow.core.network.radio.RadioFranceProgramme
@@ -121,7 +121,7 @@ internal fun RadioOnAir(
     val onAir = published ?: announced?.let(::nowOnAirFromStreamTitle) ?: return
     val song = onAir.song?.let { title -> listOfNotNull(title, onAir.artist).joinToString(" — ") }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
         song?.let {
             Text(
                 text = "♪ $it",
@@ -155,9 +155,9 @@ internal fun RadioOnAir(
         if (links.isNotEmpty()) {
             val uriHandler = LocalUriHandler.current
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
                 // Rows that wrap must not touch.
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             ) {
                 links.forEach { (name, address) ->
                     RadioButtonLabel(label = name, onClick = { runCatching { uriHandler.openUri(address) } })
@@ -188,16 +188,16 @@ internal fun SleepTimerControls(
     left: Long?,
     setSleepMinutes: (Int?) -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         Text(
             text = if (left == null) tr("Sleep timer") else tr("Stops in {0}", sleepCountdown(left)),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
             // Rows that wrap must not touch.
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             SLEEP_MINUTES.forEach { minutes ->
                 RadioButtonLabel(label = tr("{0} min", minutes), onClick = { setSleepMinutes(minutes) })
@@ -216,7 +216,7 @@ internal fun RadioComfortSettings(comfort: RadioComfort) {
     val remaining by comfort.sleepRemainingMs.collectAsStateWithLifecycle()
     val prebuffer by comfort.prebufferSeconds.collectAsStateWithLifecycle()
     val volume by comfort.volumePercent.collectAsStateWithLifecycle()
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         SleepTimerControls(remaining, comfort.setSleepMinutes)
         Text(
             text = tr("Buffer before starting"),
@@ -224,9 +224,9 @@ internal fun RadioComfortSettings(comfort: RadioComfort) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
             // Rows that wrap must not touch.
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             PREBUFFER_SECONDS.forEach { seconds ->
                 RadioButtonLabel(
@@ -242,9 +242,9 @@ internal fun RadioComfortSettings(comfort: RadioComfort) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
             // Rows that wrap must not touch.
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             VOLUME_PERCENTS.forEach { percent ->
                 RadioButtonLabel(

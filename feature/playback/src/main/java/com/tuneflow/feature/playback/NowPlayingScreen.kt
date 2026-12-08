@@ -74,6 +74,7 @@ import com.tuneflow.core.design.TrackFavoriteButton
 import com.tuneflow.core.design.TrackRowFocusTarget
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowTrackRow
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trMessage
@@ -350,7 +351,7 @@ fun NowPlayingScreen(
             // Held upright, a panel takes the place of the player, with the way back under it.
             Column(
                 modifier = Modifier.fillMaxSize().padding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 if (!panelVisible) {
                     primaryColumn(Modifier.weight(1f).fillMaxWidth())
@@ -378,7 +379,7 @@ fun NowPlayingScreen(
                     Modifier
                         .fillMaxSize()
                         .padding(contentPadding),
-                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.l),
             ) {
                 primaryColumn(Modifier.weight(1f).fillMaxHeight())
 
@@ -646,8 +647,8 @@ private fun QueuePanel(
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
                     shape = TuneFlowShapes.panel,
                 )
-                .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Text(
             text = title,
@@ -665,7 +666,7 @@ private fun QueuePanel(
         }
         LazyColumn(
             state = queueListState,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             contentPadding = PaddingValues(bottom = 32.dp),
         ) {
             itemsIndexed(state.queue.items, key = { _, track -> track.id }) { index, track ->
@@ -719,7 +720,7 @@ private fun QueueRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TuneFlowTrackRow(
@@ -769,8 +770,8 @@ private fun QueueRow(
             } else {
                 Spacer(modifier = Modifier.size(18.dp))
             }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Spacer(modifier = Modifier.width(TuneFlowSpacing.xs))
+            Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -875,8 +876,8 @@ internal fun PlaybackStatusCard(
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
                     shape = TuneFlowShapes.panel,
                 )
-                .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Text(
             text = trMessage(message),
@@ -928,7 +929,7 @@ internal fun PlaybackTextButton(
     ) {
         val contentColor = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             iconResId?.let {

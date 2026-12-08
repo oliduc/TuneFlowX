@@ -77,6 +77,7 @@ import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowChromeColors
 import com.tuneflow.core.design.TuneFlowImmersiveColors
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.currentPageBar
 import com.tuneflow.core.design.fingerTarget
@@ -287,7 +288,7 @@ internal fun TuneFlowShellLayout(
                                 )
                             }
 
-                            Spacer(Modifier.width(22.dp))
+                            Spacer(Modifier.width(TuneFlowSpacing.l))
 
                             Box(
                                 modifier =
@@ -592,8 +593,8 @@ internal fun ProfileHeader(
                 .pointerInput(onOpenAbout) {
                     detectTapGestures(onTap = { onOpenAbout() }, onLongPress = { onOpenAbout() })
                 }
-                .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(TuneFlowSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (LocalCompactScreen.current) {
@@ -795,11 +796,11 @@ internal fun NowPlayingRailWidget(
                             tr("{0} of {1}", railFormatTime(positionMs), railFormatTime(durationMs))
                         }
                 }
-                .padding(10.dp),
+                .padding(TuneFlowSpacing.s),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         ) {
             Text(
                 text = tr("Now Playing"),
@@ -941,7 +942,7 @@ private fun PlaybackScreensaverOverlay(
                                 // Above the widget of the track, across the whole width.
                                 Modifier
                                     .align(Alignment.TopCenter)
-                                    .padding(start = 20.dp, top = 52.dp, end = 20.dp, bottom = 300.dp)
+                                    .padding(start = TuneFlowSpacing.m, top = 52.dp, end = TuneFlowSpacing.m, bottom = 300.dp)
                                     .fillMaxWidth()
                             } else {
                                 Modifier
@@ -953,8 +954,8 @@ private fun PlaybackScreensaverOverlay(
                         .fillMaxHeight()
                         .clip(TuneFlowShapes.panel)
                         .background(Color.Black.copy(alpha = 0.34f))
-                        .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                        .padding(TuneFlowSpacing.l),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
             ) {
                 Text(
                     text = tr("Lyrics"),

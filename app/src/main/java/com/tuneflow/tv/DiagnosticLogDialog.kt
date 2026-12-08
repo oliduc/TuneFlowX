@@ -43,6 +43,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.tr
 import kotlinx.coroutines.launch
@@ -85,8 +86,8 @@ internal fun DiagnosticLogDialog(
                         .padding(if (LocalPortraitScreen.current) 8.dp else 16.dp)
                         .clip(TuneFlowShapes.panel)
                         .background(MaterialTheme.colorScheme.surface)
-                        .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .padding(TuneFlowSpacing.m),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             ) {
                 Text(
                     text = if (afterCrash) tr("The application stopped unexpectedly") else tr("Log"),
@@ -118,7 +119,7 @@ internal fun DiagnosticLogDialog(
                                 step != null
                             },
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                     OutlinedButton(
                         modifier = Modifier.focusRing(TuneFlowShapes.row),
                         onClick = {

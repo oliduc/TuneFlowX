@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.InitialFocusEffect
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.radio.RadioStation
@@ -131,7 +132,7 @@ internal fun RadioPlayerScreen(
         Column(
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m, Alignment.CenterVertically),
         ) {
             logo()
             details()
@@ -158,7 +159,7 @@ private fun RadioTransport(
 ) {
     // While reconnecting, the button still stops the radio.
     val wanted = state.isPlaying || state.playbackStatus.expectedToPlay
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m), verticalAlignment = Alignment.CenterVertically) {
         RadioTransportButton("|◀", tr("Previous radio"), viewModel::previous)
         RadioTransportButton(
             symbol = if (wanted) "❚❚" else "▶",
@@ -203,8 +204,8 @@ private fun RadioQualities(
 ) {
     if (station.streams.size < 2) return
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
     ) {
         station.streams.forEachIndexed { index, stream ->
             val chosen = stream.url == playingUrl

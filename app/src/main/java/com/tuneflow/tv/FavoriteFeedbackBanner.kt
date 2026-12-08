@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 
 @Composable
 internal fun FavoriteFeedbackBanner(
@@ -57,7 +58,7 @@ internal fun FavoriteFeedbackBanner(
                         color = MaterialTheme.colorScheme.error.copy(alpha = 0.72f),
                         shape = TuneFlowShapes.panel,
                     )
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
         ) {
             Text(
                 text = message.orEmpty(),

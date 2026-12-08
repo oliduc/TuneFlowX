@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.SessionData
 import com.tuneflow.core.network.TrackSummary
@@ -112,7 +113,7 @@ internal fun AlbumDownloadButton(tracks: List<TrackSummary>) {
     TuneFlowActionSurface(
         onClick = { context.downloads.download(context.session, tracks) },
         modifier = Modifier.semantics { role = Role.Button },
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.m),
     ) {
         Text(
             text = label,

@@ -41,6 +41,7 @@ import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.core.player.QueueItem
@@ -186,8 +187,8 @@ private fun PortraitNowPlaying(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(start = 24.dp, top = 96.dp, end = 24.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier = modifier.padding(start = TuneFlowSpacing.l, top = 96.dp, end = TuneFlowSpacing.l, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (lyrics == null) {
@@ -201,7 +202,7 @@ private fun PortraitNowPlaying(
             SongTitles(item, narrow = true, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         } else {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SongCover(item, 96.dp)
@@ -233,8 +234,8 @@ private fun LyricsPanel(
             modifier
                 .clip(TuneFlowShapes.panel)
                 .background(Color.Black.copy(alpha = 0.30f))
-                .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(TuneFlowSpacing.l),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
     ) {
         Text(
             text = tr("Lyrics"),
@@ -308,7 +309,7 @@ private fun SongTitles(
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         Text(
             text = item.title,
             style =
@@ -360,7 +361,7 @@ private fun ColumnScope.SongProgressBar(
         trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
     )
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = TuneFlowSpacing.xs),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(

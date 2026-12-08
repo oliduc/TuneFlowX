@@ -40,6 +40,7 @@ import com.tuneflow.core.design.LocalCompactScreen
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.ArtistSummary
@@ -85,15 +86,15 @@ fun ArtistsLibraryScreen(
     val sorted = remember(artists, sort) { sortArtists(artists, sort) }
     when {
         artists.isNotEmpty() ->
-            Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                 ArtistSortRow(sort) { sort = it }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = artistsTileSize()),
                     modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     // Room for a focused tile to grow without being cut.
-                    contentPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 6.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = TuneFlowSpacing.xs, top = TuneFlowSpacing.xs, end = TuneFlowSpacing.xs, bottom = 32.dp),
                 ) {
                     items(sorted, key = { it.id }) { artist ->
                         ArtistLibraryTile(
@@ -112,14 +113,14 @@ fun ArtistsLibraryScreen(
                 text = tr("Loading…"),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = modifier.padding(8.dp),
+                modifier = modifier.padding(TuneFlowSpacing.xs),
             )
         else ->
             Text(
                 text = state.error ?: tr("No artists found."),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = modifier.padding(8.dp),
+                modifier = modifier.padding(TuneFlowSpacing.xs),
             )
     }
 }
@@ -130,7 +131,7 @@ private fun ArtistSortRow(
     current: ArtistSort,
     onSelect: (ArtistSort) -> Unit,
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), contentPadding = PaddingValues(horizontal = TuneFlowSpacing.xs)) {
         items(ArtistSort.entries) { option ->
             TuneFlowActionSurface(
                 onClick = { onSelect(option) },
@@ -161,7 +162,7 @@ private fun ArtistLibraryTile(
     onShuffle: () -> Unit,
 ) {
     val albumCount = trCount(artist.albumCount, "{0} album", "{0} albums")
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         FocusScaleCard(
             modifier =
                 Modifier
@@ -175,7 +176,7 @@ private fun ArtistLibraryTile(
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             ) {
                 Box(
                     modifier =
@@ -201,10 +202,10 @@ private fun ArtistLibraryTile(
                         modifier =
                             Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(6.dp)
+                                .padding(TuneFlowSpacing.xs)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                                .padding(horizontal = TuneFlowSpacing.xs, vertical = 3.dp),
                     )
                 }
                 Text(

@@ -52,6 +52,7 @@ import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowFocusableCard
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
@@ -148,7 +149,7 @@ private fun RadioHeader(
     state: RadioUiState,
     viewModel: RadioViewModel,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
         RadioTab.entries.forEach { tab ->
             val label = tr(if (tab == RadioTab.Mine) "My radios" else "Explore")
             val isSelected = tab == state.tab
@@ -203,7 +204,7 @@ private fun RadioWelcome(
     viewModel: RadioViewModel,
     chooseFile: (() -> Unit)?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
         Text(
             text = tr("No radio yet. Explore the radios of every country, or add your own."),
             style = MaterialTheme.typography.bodyLarge,
@@ -252,23 +253,23 @@ private fun RadioGrid(
     val logoSide = compactOr(72.dp, 96.dp)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = cell),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        contentPadding = PaddingValues(TuneFlowSpacing.xxs),
     ) {
         itemsIndexed(stations, key = { _, station -> station.id }) { index, station ->
             val playing = station.id == playingId
             TuneFlowFocusableCard(
                 onClick = { onListen(index) },
                 selected = playing,
-                contentPadding = PaddingValues(8.dp),
+                contentPadding = PaddingValues(TuneFlowSpacing.xs),
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
                         role = Role.Button
                         contentDescription = tr("Radio: {0}", station.name)
                     },
             ) {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
                     RadioLogo(station.name, station.logoUrl, logoSide, Modifier.align(Alignment.CenterHorizontally))
                     Text(
                         text = station.name,
@@ -299,7 +300,7 @@ private fun RadioRowText(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioLogo(station.name, station.logoUrl, 48.dp)
@@ -352,9 +353,9 @@ private fun RadioOrganiser(
     viewModel: RadioViewModel,
     chooseFile: (() -> Unit)?,
 ) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(4.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), contentPadding = PaddingValues(TuneFlowSpacing.xxs)) {
         itemsIndexed(stations, key = { _, station -> station.id }) { _, station ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs), verticalAlignment = Alignment.CenterVertically) {
                 RadioRowText(station, "", Modifier.weight(1f))
                 RadioSymbolButton("↑", tr("Move up {0}", station.name), { viewModel.move(station.id, -1) })
                 RadioSymbolButton("↓", tr("Move down {0}", station.name), { viewModel.move(station.id, 1) })
@@ -389,11 +390,11 @@ private fun RadioExplorer(
         remember(search.countryCode, locale) {
             search.countryCode.takeIf(String::isNotBlank)?.let { radioFilterLabel(RadioFilter.Country, it, locale) }
         }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(4.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), contentPadding = PaddingValues(TuneFlowSpacing.xxs)) {
         item(key = "filters") {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             ) {
                 RadioButtonLabel(
                     label = search.name.ifBlank { tr("Radio name") },
@@ -421,7 +422,7 @@ private fun RadioExplorer(
             when {
                 state.searching -> Text(tr("Loading…"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 state.searchFailed ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                         Text(tr("The radio directory cannot be reached."), color = MaterialTheme.colorScheme.error)
                         RadioButtonLabel(tr("Retry"), { viewModel.search(search) })
                     }
@@ -431,11 +432,11 @@ private fun RadioExplorer(
         }
         itemsIndexed(state.results, key = { _, station -> station.id }) { index, station ->
             val listed = state.stations.any { it.matches(station) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 TuneFlowActionSurface(
                     onClick = { onListen(index) },
                     selected = station.id == playingId,
-                    contentPadding = PaddingValues(6.dp),
+                    contentPadding = PaddingValues(TuneFlowSpacing.xs),
                     modifier =
                         Modifier
                             .weight(1f)

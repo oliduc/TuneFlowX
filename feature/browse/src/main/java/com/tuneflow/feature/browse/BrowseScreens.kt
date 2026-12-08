@@ -101,6 +101,7 @@ import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowFocusColor
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowTrackRow
 import com.tuneflow.core.design.animateTuneFlowFocusScale
 import com.tuneflow.core.design.focusOutline
@@ -171,7 +172,7 @@ fun AlbumsScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m)) {
         SectionTitle(title = tr("Albums"))
         // Kept outside the content states so the focused choice survives a reload.
         AlbumSortBar(
@@ -189,8 +190,8 @@ fun AlbumsScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = albumCellSize()),
                     modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
                     contentPadding = PaddingValues(bottom = 32.dp),
                 ) {
                     items(10) {
@@ -208,8 +209,8 @@ fun AlbumsScreen(
                     columns = GridCells.Adaptive(minSize = albumCellSize()),
                     state = albumGridState,
                     modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
                     contentPadding = PaddingValues(bottom = 32.dp),
                 ) {
                     itemsIndexed(state.items, key = { _, album -> album.id }) { index, album ->
@@ -256,9 +257,9 @@ private fun AlbumSortBar(
 ) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         // Leaves room for the focus zoom.
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.xs, vertical = TuneFlowSpacing.xxs),
     ) {
         items(AlbumSort.entries, key = { it.name }) { sort ->
             val isSelected = sort == selected
@@ -266,7 +267,7 @@ private fun AlbumSortBar(
                 onClick = { onSelected(sort) },
                 selected = isSelected,
                 shape = TuneFlowShapes.badge,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
                         contentDescription = tr("Sort albums by {0}", tr(sort.label))
@@ -346,7 +347,7 @@ fun AlbumDetailScreen(
                 )
             }
             val actionsAndTracks: @Composable ColumnScope.() -> Unit = {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                     val isQueued = queuedTrackIds == album.tracks.map { it.id }.toSet()
                     val showsPause = isQueued && isPlaying
                     BrowseActionButton(
@@ -367,7 +368,7 @@ fun AlbumDetailScreen(
                 }
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                     contentPadding = PaddingValues(bottom = 32.dp),
                 ) {
                     itemsIndexed(album.tracks, key = { _, track -> track.id }) { index, track ->
@@ -396,16 +397,16 @@ fun AlbumDetailScreen(
                 // Held upright: a small cover beside the titles, and the tracks across the whole width.
                 Column(
                     modifier = modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         artwork(Modifier.size(140.dp))
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
                         ) {
                             titles()
                         }
@@ -415,7 +416,7 @@ fun AlbumDetailScreen(
             } else {
                 Row(
                     modifier = modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.l),
                 ) {
                     Box(
                         modifier =
@@ -424,14 +425,14 @@ fun AlbumDetailScreen(
                                 .fillMaxSize()
                                 .clip(TuneFlowShapes.container)
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f))
-                                .padding(16.dp),
+                                .padding(TuneFlowSpacing.m),
                     ) {
                         artwork(Modifier.fillMaxWidth().height(248.dp).align(Alignment.TopCenter))
                     }
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
                     ) {
                         titles()
                         actionsAndTracks()
@@ -509,7 +510,7 @@ fun ArtistDetailScreen(
             val artist = state.artist!!
             Column(
                 modifier = modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 ArtistCompactHeader(
                     artist = artist,
@@ -524,10 +525,10 @@ fun ArtistDetailScreen(
                     columns = GridCells.Adaptive(minSize = artistTileSize()),
                     state = artistAlbumGridState,
                     modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     // Room for a focused tile to grow without being cut.
-                    contentPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 6.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(start = TuneFlowSpacing.xs, top = TuneFlowSpacing.xs, end = TuneFlowSpacing.xs, bottom = 32.dp),
                 ) {
                     itemsIndexed(artist.albums, key = { _, album -> album.id }) { index, album ->
                         ArtistAlbumTile(
@@ -572,14 +573,14 @@ private fun ArtistShuffleRow(
     }
     if (LocalCompactScreen.current) {
         // On a phone, the button is as large as the card of the artist above it.
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
             button(Modifier.fillMaxWidth().height(ARTIST_CARD_HEIGHT))
             failure()
         }
     } else {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         ) {
             button(Modifier)
             failure()
@@ -609,7 +610,7 @@ private fun ArtistAlbumTile(
                 },
         onClick = onClick,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
             Box(
                 modifier =
                     Modifier
@@ -666,13 +667,13 @@ private fun ArtistTracks(
 
     Column(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         ArtistCompactHeader(
             artist = artist,
             detail = if (tracks.isEmpty()) null else trCount(tracks.size, "{0} track", "{0} tracks"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
             if (tracks.isEmpty()) {
                 BrowseActionButton(
                     onClick = { back?.onBackPressed() },
@@ -699,7 +700,7 @@ private fun ArtistTracks(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             contentPadding = PaddingValues(bottom = 32.dp),
         ) {
             itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
@@ -735,9 +736,9 @@ private fun ArtistCompactHeader(
                 .fillMaxWidth()
                 .clip(TuneFlowShapes.container)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f))
-                .padding(14.dp),
+                .padding(TuneFlowSpacing.m),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
     ) {
         Box(
             modifier =
@@ -756,7 +757,7 @@ private fun ArtistCompactHeader(
                 placeholderText = artist.name,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
             Text(
                 text = artist.name,
                 style = MaterialTheme.typography.headlineSmall,
@@ -782,7 +783,7 @@ private fun LabeledIcon(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
     ) {
         icon()
         Text(label)
@@ -915,7 +916,7 @@ fun PlaylistsScreen(
 
     Row(
         modifier = modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
     ) {
         if (showList && !(portrait && showPlaceholder)) {
             Column(
@@ -923,13 +924,13 @@ fun PlaylistsScreen(
                     Modifier
                         .then(if (portrait) Modifier.fillMaxWidth() else Modifier.width(listWidth))
                         .fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 SectionTitle(title = tr("Playlists"))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SearchField(
@@ -963,7 +964,7 @@ fun PlaylistsScreen(
                 } else {
                     LazyColumn(
                         state = playlistListState,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                         contentPadding = PaddingValues(bottom = 32.dp),
                     ) {
                         if (displayedPlaylists.isEmpty()) {
@@ -979,7 +980,7 @@ fun PlaylistsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier =
                                         Modifier
-                                            .padding(8.dp)
+                                            .padding(TuneFlowSpacing.xs)
                                             .semantics { liveRegion = LiveRegionMode.Polite },
                                 )
                             }
@@ -1043,8 +1044,8 @@ fun PlaylistsScreen(
                         .fillMaxSize()
                         .clip(TuneFlowShapes.panel)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f))
-                        .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                        .padding(TuneFlowSpacing.m),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 val selected = state.selected ?: return@AnimatedVisibility
                 val trackListState = rememberSaveable(selected.id, saver = LazyListState.Saver) { LazyListState() }
@@ -1071,7 +1072,7 @@ fun PlaylistsScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                     BrowseActionButton(
                         onClick = { onPlayTracks(selected.id, selected.name, selected.tracks, 0) },
                         contentDescription = tr("Play playlist"),
@@ -1089,7 +1090,7 @@ fun PlaylistsScreen(
                 }
                 LazyColumn(
                     state = trackListState,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                     contentPadding = PaddingValues(bottom = 32.dp),
                 ) {
                     itemsIndexed(visibleTracks, key = { index, track -> "$index:${track.id}" }) { index, track ->
@@ -1135,8 +1136,8 @@ fun PlaylistsScreen(
                         .fillMaxSize()
                         .clip(TuneFlowShapes.panel)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f))
-                        .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                        .padding(TuneFlowSpacing.m),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 if (state.error != null) {
                     ErrorState(message = state.error.orEmpty())
@@ -1215,7 +1216,7 @@ fun SearchScreen(
 
     Column(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
     ) {
         SectionTitle(title = tr("Search"))
 
@@ -1246,13 +1247,13 @@ fun SearchScreen(
 
         LazyColumn(
             state = searchResultsListState,
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.l),
             contentPadding = PaddingValues(bottom = 48.dp),
         ) {
             if (query.isBlank() && state.recentQueries.isNotEmpty()) {
                 item { SectionTitle(title = tr("Recent Queries")) }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                         items(state.recentQueries, key = { it }) { recentQuery ->
                             PremiumChip(
                                 label = recentQuery,
@@ -1266,7 +1267,7 @@ fun SearchScreen(
             if (query.isNotBlank() && state.suggestions.isNotEmpty()) {
                 item { SectionTitle(title = tr("Suggestions")) }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                         items(state.suggestions, key = { it }) { suggestion ->
                             PremiumChip(
                                 label = suggestion,
@@ -1282,7 +1283,7 @@ fun SearchScreen(
                 item {
                     LazyRow(
                         state = searchArtistRowState,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     ) {
                         items(state.result.artists, key = { it.id }) { artist ->
                             SearchArtistCard(
@@ -1308,7 +1309,7 @@ fun SearchScreen(
                 item {
                     LazyRow(
                         state = searchAlbumRowState,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     ) {
                         itemsIndexed(state.result.albums, key = { _, album -> album.id }) { _, album ->
                             PremiumAlbumCard(
@@ -1437,7 +1438,7 @@ fun HomeCategoryScreen(
 
     Column(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
     ) {
         SectionTitle(title = tr(state.title))
 
@@ -1573,7 +1574,7 @@ private fun FavoritesCategoryResults(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
         contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         if (albums.isNotEmpty()) {
@@ -1659,7 +1660,7 @@ private fun ArtistCategoryResults(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         itemsIndexed(artists, key = { _, artist -> artist.id }) { index, artist ->
@@ -1709,7 +1710,7 @@ private fun AlbumCategoryResults(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         itemsIndexed(albums, key = { _, album -> album.id }) { index, album ->
@@ -1759,7 +1760,7 @@ private fun PlaylistCategoryResults(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { index, playlist ->
@@ -1791,7 +1792,7 @@ private fun EmptyCategoryResults(message: String) {
                 .fillMaxWidth()
                 .clip(TuneFlowShapes.panel)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f))
-                .padding(20.dp),
+                .padding(TuneFlowSpacing.m),
     ) {
         Text(
             text = message,
@@ -1855,7 +1856,7 @@ private fun PremiumArtistRow(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -1877,7 +1878,7 @@ private fun PremiumArtistRow(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
             ) {
                 Text(
                     text = artist.name,
@@ -1915,7 +1916,7 @@ private fun PremiumAlbumRow(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -1937,7 +1938,7 @@ private fun PremiumAlbumRow(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
             ) {
                 Text(
                     text = album.title,
@@ -1974,7 +1975,7 @@ private fun PremiumPlaylistRow(
 
     Row(
         modifier = containerModifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FocusScaleCard(
@@ -2010,7 +2011,7 @@ private fun PremiumPlaylistRow(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlaylistArtworkGrid(
@@ -2023,10 +2024,10 @@ private fun PremiumPlaylistRow(
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (isCurrentlyPlaying) CurrentlyPlayingIndicator(isPlaying = isPlaying)
@@ -2264,9 +2265,9 @@ private fun SearchDisplayField(
                 .onFocusChanged { onFocusedChange(it.hasFocus) }
                 .focusable()
                 .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
             Box { label() }
             Text(
                 text = if (value.isNotBlank()) value else emptyDisplayText,
@@ -2340,7 +2341,7 @@ private fun SearchArtistCard(
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             Box(
                 modifier =
@@ -2393,7 +2394,7 @@ private fun PremiumAlbumCard(
                 },
         onClick = onClick,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
             Box(
                 modifier =
                     Modifier
@@ -2453,7 +2454,7 @@ private fun PremiumListRow(
 
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TuneFlowTrackRow(
@@ -2492,11 +2493,11 @@ private fun PremiumListRow(
             ) {
                 if (leadingContent != null) {
                     leadingContent()
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(TuneFlowSpacing.xs))
                 }
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
                 ) {
                     Text(
                         text = title,
@@ -2514,7 +2515,7 @@ private fun PremiumListRow(
                     )
                 }
                 if (trailing != null) {
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(TuneFlowSpacing.m))
                     Text(
                         text = trailing,
                         style = MaterialTheme.typography.bodyMedium,
@@ -2729,7 +2730,7 @@ private fun BrowseActionButton(
                 }
             },
         accent = true,
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
         onClick = onClick,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
@@ -2807,7 +2808,7 @@ private fun AlbumGridLoadingMoreCard() {
 private fun AlbumCardSkeleton(fillCell: Boolean = false) {
     Column(
         modifier = if (fillCell) Modifier.fillMaxWidth() else Modifier.width(196.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Box(
             modifier =
@@ -2917,7 +2918,7 @@ private fun AlbumDetailSkeleton(modifier: Modifier = Modifier) {
     if (LocalPortraitScreen.current) {
         Column(
             modifier = modifier.fillMaxSize().semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         ) {
             TextLineSkeleton(widthFraction = 0.7f, height = 34.dp)
             TextLineSkeleton(widthFraction = 0.5f, height = 28.dp)
@@ -2930,7 +2931,7 @@ private fun AlbumDetailSkeleton(modifier: Modifier = Modifier) {
             modifier
                 .fillMaxSize()
                 .semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(22.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.l),
     ) {
         DetailArtworkSkeleton(
             modifier =
@@ -2938,24 +2939,24 @@ private fun AlbumDetailSkeleton(modifier: Modifier = Modifier) {
                     .width(292.dp)
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.66f), TuneFlowShapes.container)
-                    .padding(16.dp),
+                    .padding(TuneFlowSpacing.m),
             artworkWidth = 260.dp,
             artworkHeight = 248.dp,
         )
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
         ) {
             TextLineSkeleton(widthFraction = 0.52f, height = 34.dp)
             TextLineSkeleton(widthFraction = 0.34f, height = 28.dp)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                 ActionButtonSkeleton()
                 ActionButtonSkeleton()
             }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 contentPadding = PaddingValues(bottom = 32.dp),
             ) {
                 items(8) {
@@ -2973,7 +2974,7 @@ private fun ArtistDetailSkeleton(modifier: Modifier = Modifier) {
             modifier
                 .fillMaxSize()
                 .semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Box(
             modifier =
@@ -2983,7 +2984,7 @@ private fun ArtistDetailSkeleton(modifier: Modifier = Modifier) {
                     .clip(TuneFlowShapes.container)
                     .shimmerEffect(),
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
             items(6) {
                 Box(
                     modifier =
@@ -3001,7 +3002,7 @@ private fun ArtistDetailSkeleton(modifier: Modifier = Modifier) {
 private fun PlaylistListSkeleton() {
     LazyColumn(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         contentPadding = PaddingValues(bottom = 32.dp),
     ) {
         items(8) {
@@ -3014,12 +3015,12 @@ private fun PlaylistListSkeleton() {
 private fun SearchResultsSkeleton() {
     LazyColumn(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.l),
         contentPadding = PaddingValues(bottom = 48.dp),
     ) {
         item { SectionTitle(title = tr("Suggestions")) }
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                 items(4) {
                     ChipSkeleton()
                 }
@@ -3027,7 +3028,7 @@ private fun SearchResultsSkeleton() {
         }
         item { SectionTitle(title = tr("Albums")) }
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                 items(5) {
                     AlbumCardSkeleton()
                 }

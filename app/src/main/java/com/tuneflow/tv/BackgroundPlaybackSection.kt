@@ -17,10 +17,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.PlaybackPreferencesStore
 import kotlinx.coroutines.launch
@@ -44,7 +44,7 @@ internal fun BackgroundPlaybackSection(onFocus: () -> Unit) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         listOf(false, true).forEach { option ->
             val isSelected = option == current
             val label = if (option) tr("On") else tr("Off")
@@ -53,7 +53,7 @@ internal fun BackgroundPlaybackSection(onFocus: () -> Unit) {
                 onClick = { scope.launch { preferences.setKeepPlayingInBackground(option) } },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {

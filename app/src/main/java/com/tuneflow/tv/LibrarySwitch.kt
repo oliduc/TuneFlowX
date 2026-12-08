@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
 import com.tuneflow.feature.browse.downloads.LocalDownloads
@@ -34,7 +35,7 @@ internal fun LibraryPage(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(compactOr(6.dp, 10.dp)),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
             val canDownload = LocalDownloads.current != null
             LibraryTab.entries.filter { canDownload || it != LibraryTab.Downloads }.forEach { tab ->
                 val label =

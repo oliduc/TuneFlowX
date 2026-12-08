@@ -19,10 +19,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.COMPRESSED_DOWNLOAD_KBPS
 import com.tuneflow.core.player.PlaybackCache
@@ -87,7 +87,7 @@ private fun PlaybackCacheRow() {
             used = PlaybackCache.usedBytes(context)
         },
         shape = TuneFlowShapes.row,
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
         modifier = Modifier.semantics { role = Role.Button },
     ) {
         Text(
@@ -120,14 +120,14 @@ private fun ChoiceRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         options.forEach { (value, label) ->
             val isSelected = value == current
             TuneFlowActionSurface(
                 onClick = { if (!isSelected) onSelect(value) },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {

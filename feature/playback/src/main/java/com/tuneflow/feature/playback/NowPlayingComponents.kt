@@ -72,6 +72,7 @@ import com.tuneflow.core.design.TrackFavoriteButton
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.animateTuneFlowFocusScale
 import com.tuneflow.core.design.fingerTarget
 import com.tuneflow.core.design.focusOutline
@@ -172,7 +173,7 @@ internal fun NowPlayingPrimaryColumn(
     }
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         val fillsWithCover =
             (LocalCompactScreen.current || LocalPortraitScreen.current) && !videoState.hasVisiblePlayer
@@ -312,7 +313,7 @@ internal fun ArtworkCard(
                 .clip(TuneFlowShapes.artwork)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f))
                 .animateContentSize()
-                .padding(10.dp),
+                .padding(TuneFlowSpacing.s),
         contentAlignment = alignment,
     ) {
         AnimatedContent(
@@ -370,7 +371,7 @@ internal fun TrackMetadata(
         contentKey = { it?.id },
         label = "now-playing-metadata",
     ) { targetItem ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
             Text(
                 text = targetItem?.title ?: tr("Nothing playing"),
                 style =
@@ -576,8 +577,8 @@ internal fun StreamControlRow(
         // Held upright, the controls take as many lines as they need.
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             controls()
         }
@@ -586,7 +587,7 @@ internal fun StreamControlRow(
         val slide = if (LocalCompactScreen.current) Modifier.horizontalScroll(rememberScrollState()) else Modifier
         Row(
             modifier = slide,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             controls()
@@ -638,8 +639,8 @@ private fun VideoPreferenceToggleButton(
                     role = Role.Switch,
                     onValueChange = { onClick() },
                 )
-                .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                .padding(horizontal = TuneFlowSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -672,7 +673,7 @@ private fun StreamMetaBadge(label: String) {
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
                     shape = TuneFlowShapes.button,
                 )
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = TuneFlowSpacing.s),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -783,7 +784,7 @@ internal fun PlaybackProgress(
         }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         modifier =
             Modifier.semantics {
                 stateDescription = tr("{0} of {1}", formatTime(positionMs), formatTime(durationMs))

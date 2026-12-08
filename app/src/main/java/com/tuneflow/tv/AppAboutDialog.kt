@@ -49,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.tuneflow.core.design.LocalCompactScreen
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.fingerTarget
 import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.tr
@@ -113,7 +114,7 @@ internal fun AppAboutDialog(
                         Modifier
                             .then(
                                 if (portrait) {
-                                    Modifier.safeDrawingPadding().padding(12.dp).fillMaxWidth()
+                                    Modifier.safeDrawingPadding().padding(TuneFlowSpacing.s).fillMaxWidth()
                                 } else {
                                     Modifier.width(ABOUT_WIDTH)
                                 },
@@ -121,7 +122,7 @@ internal fun AppAboutDialog(
                             .clip(TuneFlowShapes.panel)
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(28.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                 ) {
                     if (showLogoutConfirmation) {
                         Text(
@@ -137,7 +138,7 @@ internal fun AppAboutDialog(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s, Alignment.End),
                         ) {
                             OutlinedButton(
                                 onClick = { showLogoutConfirmation = false },
@@ -165,7 +166,7 @@ internal fun AppAboutDialog(
                                 Modifier
                                     .weight(1f, fill = false)
                                     .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                         ) {
                             Text(
                                 text = tr("About {0}", buildInfo.appName),
@@ -189,8 +190,8 @@ internal fun AppAboutDialog(
                         // On a narrow screen the last buttons go to a second line.
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                         ) {
                             OutlinedButton(
                                 onClick = { showLogoutConfirmation = true },
@@ -210,7 +211,7 @@ internal fun AppAboutDialog(
                                         contentDescription = null,
                                         modifier = Modifier.size(18.dp),
                                     )
-                                    Spacer(Modifier.width(8.dp))
+                                    Spacer(Modifier.width(TuneFlowSpacing.xs))
                                     Text(tr("Settings"))
                                 }
                             }
@@ -251,7 +252,7 @@ private fun AppAccountDetails(
     username: String?,
     serverUrl: String?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
         if (!username.isNullOrBlank()) {
             AppBuildDetailRow(tr("Account"), username)
         }
@@ -263,7 +264,7 @@ private fun AppAccountDetails(
 
 @Composable
 private fun AppBuildDetails(buildInfo: AppBuildInfo) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
         AppBuildDetailRow(tr("Version"), buildInfo.versionName)
         AppBuildDetailRow(tr("Version code"), buildInfo.versionCode.toString())
         AppBuildDetailRow(tr("Channel"), tr(buildInfo.channel))

@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.fingerTarget
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
@@ -67,7 +68,7 @@ internal fun FullScreenControlsRow(modifier: Modifier = Modifier) {
     val state = LocalFullScreenControls.current ?: return
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FullScreenControl.entries.forEach { control ->

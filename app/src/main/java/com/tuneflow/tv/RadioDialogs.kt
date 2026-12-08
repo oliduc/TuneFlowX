@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.radio.RadioFilter
 import java.util.Locale
@@ -54,8 +55,8 @@ internal fun RadioDialog(
                     .fillMaxWidth()
                     .clip(TuneFlowShapes.container)
                     .background(MaterialTheme.colorScheme.surface)
-                    .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(TuneFlowSpacing.m),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             content()
@@ -129,7 +130,7 @@ internal fun RadioAddressDialog(
     RadioDialog(title = tr("Add by address"), onDismiss = onDismiss) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         ) {
             Text(
                 text = tr("The address of a radio stream, or of a list of radios."),
@@ -141,7 +142,7 @@ internal fun RadioAddressDialog(
             if (addition.error != null) {
                 Text(tr(addition.error), color = MaterialTheme.colorScheme.error)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                 RadioButtonLabel(tr(if (addition.busy) "Searching…" else "Add"), { onAdd(address, name) }, accent = true)
                 RadioButtonLabel(tr("Cancel"), onDismiss)
             }
@@ -158,7 +159,7 @@ internal fun RadioNameDialog(
     var name by rememberSaveable { mutableStateOf(current) }
     RadioDialog(title = tr("Search a radio"), onDismiss = onDismiss) {
         RadioTextField(name, { name = it }, tr("Radio name")) { onSearch(name) }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
             RadioButtonLabel(tr("Search"), { onSearch(name) }, accent = true)
             RadioButtonLabel(tr("Cancel"), onDismiss)
         }
@@ -205,7 +206,7 @@ internal fun RadioFilterDialog(
         }
         LazyColumn(
             modifier = Modifier.heightIn(max = 320.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         ) {
             item(key = "all") { RadioButtonLabel(tr(all), { onChoose("") }, Modifier.fillMaxWidth()) }
             items(choices, key = { it.first }) { (value, label) ->

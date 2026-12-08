@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 
 @Composable
@@ -59,7 +60,7 @@ internal fun ExitPromptBanner(
                         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
                         shape = TuneFlowShapes.panel,
                     )
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
         ) {
             Text(
                 text = tr("Press back again to exit"),

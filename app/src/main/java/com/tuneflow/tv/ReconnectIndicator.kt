@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import kotlinx.coroutines.delay
 
@@ -101,12 +102,12 @@ internal fun ReconnectIndicator(
     Row(
         modifier =
             modifier
-                .padding(16.dp)
+                .padding(TuneFlowSpacing.m)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s)
                 .semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(DOT_COUNT) { index ->

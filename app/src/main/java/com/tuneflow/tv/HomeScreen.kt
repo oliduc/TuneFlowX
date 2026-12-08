@@ -69,6 +69,7 @@ import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowChromeColors
 import com.tuneflow.core.design.TuneFlowFocusableCard
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
@@ -229,7 +230,7 @@ fun HomeScreen(
             item(key = "shuffle-error") {
                 FavoriteFeedbackBanner(
                     message = state.shuffleError?.let { trMessage(it) },
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = TuneFlowSpacing.l),
                 )
             }
         }
@@ -695,7 +696,7 @@ private fun HomeRailFeedback(
                 .semantics {
                     liveRegion = if (rail.error != null) LiveRegionMode.Assertive else LiveRegionMode.Polite
                 },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (rail.error != null) {
@@ -841,21 +842,21 @@ internal fun HomeHero(
 
         if (portrait) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                modifier = Modifier.fillMaxSize().padding(TuneFlowSpacing.m),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s, Alignment.CenterVertically),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     artwork()
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
                         titles()
                     }
                 }
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 ) {
                     actions()
                 }
@@ -868,15 +869,15 @@ internal fun HomeHero(
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 ) {
                     titles()
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m)) {
                         actions()
                     }
                 }
 
-                Spacer(Modifier.width(18.dp))
+                Spacer(Modifier.width(TuneFlowSpacing.m))
 
                 artwork()
             }
@@ -1107,7 +1108,7 @@ private fun SectionHeading(
     val compact = LocalCompactScreen.current
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -1119,7 +1120,7 @@ private fun SectionHeading(
         if (compact && onShowAll != null) {
             TuneFlowActionSurface(
                 onClick = onShowAll,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.s, vertical = TuneFlowSpacing.xs),
                 modifier = Modifier.semantics { role = Role.Button },
             ) {
                 Text(
@@ -1252,12 +1253,12 @@ private fun PlaylistArtCollage(playlist: PlaylistSummary) {
                 .height(compactOr(108.dp, 120.dp))
                 .clip(TuneFlowShapes.artwork)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
     ) {
         for (rowIndex in 0 until 2) {
             Row(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
             ) {
                 for (columnIndex in 0 until 2) {
                     val artUrl = artUrls[rowIndex * 2 + columnIndex]

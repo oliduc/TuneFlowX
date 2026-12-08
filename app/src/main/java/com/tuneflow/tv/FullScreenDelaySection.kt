@@ -17,10 +17,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.AccessibilityPreferencesStore
 import com.tuneflow.core.network.FullScreenDelay
@@ -43,8 +43,8 @@ internal fun FullScreenDelaySection(onFocus: () -> Unit) {
     )
     // Wraps on a narrow screen instead of squeezing the last choice.
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
     ) {
         FullScreenDelay.entries.forEach { option ->
             val isSelected = option == current
@@ -53,7 +53,7 @@ internal fun FullScreenDelaySection(onFocus: () -> Unit) {
                 onClick = { scope.launch { preferences.setFullScreenDelay(option) } },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {

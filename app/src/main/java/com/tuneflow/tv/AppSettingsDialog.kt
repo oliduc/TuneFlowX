@@ -67,6 +67,7 @@ import com.tuneflow.core.design.ThemePreviewColors
 import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowThemeDefinition
 import com.tuneflow.core.design.TuneFlowThemes
 import com.tuneflow.core.design.compactOr
@@ -149,7 +150,7 @@ internal fun AppSettingsDialog(
                             .background(MaterialTheme.colorScheme.surface)
                             .verticalScroll(rememberScrollState())
                             .padding(compactOr(18.dp, 28.dp)),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                 ) {
                     Text(
                         text = tr("Settings"),
@@ -186,7 +187,7 @@ internal fun AppSettingsDialog(
                     )
 
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         TuneFlowThemes.all.forEachIndexed { index, theme ->
@@ -212,7 +213,7 @@ internal fun AppSettingsDialog(
                     }
 
                     if (onMotionPreferenceSelected != null) {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(TuneFlowSpacing.xxs))
                         Text(
                             text = tr("Motion"),
                             style = MaterialTheme.typography.titleSmall,
@@ -220,8 +221,8 @@ internal fun AppSettingsDialog(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             MotionPreference.entries.forEach { option ->
@@ -240,7 +241,7 @@ internal fun AppSettingsDialog(
                         }
                     }
 
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(TuneFlowSpacing.xxs))
                     FullScreenDelaySection(onFocus = { onPreviewTheme(selectedThemeId) })
 
                     // A television keeps closing the application when leaving it.
@@ -260,7 +261,7 @@ internal fun AppSettingsDialog(
                         TuneFlowActionSurface(
                             onClick = onOpenLog,
                             shape = TuneFlowShapes.row,
-                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                            contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
                             onFocusedChange = { if (it) onPreviewTheme(selectedThemeId) },
                             modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
                         ) {
@@ -272,17 +273,17 @@ internal fun AppSettingsDialog(
                         }
                     }
 
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(TuneFlowSpacing.xs))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TuneFlowActionSurface(
                             onClick = onCancelTheme,
                             shape = TuneFlowShapes.button,
-                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = TuneFlowSpacing.l, vertical = TuneFlowSpacing.s),
                             modifier =
                                 Modifier
                                     .onFocusChanged { if (it.isFocused) onPreviewTheme(selectedThemeId) }
@@ -303,7 +304,7 @@ internal fun AppSettingsDialog(
                             onClick = { onSaveTheme(selectedThemeId) },
                             accent = true,
                             shape = TuneFlowShapes.button,
-                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = TuneFlowSpacing.s),
                             modifier =
                                 Modifier
                                     .onFocusChanged { if (it.isFocused) onPreviewTheme(selectedThemeId) }
@@ -341,7 +342,7 @@ private fun AppearanceSection(
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         AppearanceMode.entries.forEach { mode ->
             val isSelected = mode == current
             val label =
@@ -356,7 +357,7 @@ private fun AppearanceSection(
                 onClick = { onSelect(mode) },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
@@ -383,14 +384,14 @@ private fun LanguageSection(onFocus: () -> Unit) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
         AppLanguage.entries.forEach { language ->
             val isSelected = language == Translations.language
             TuneFlowActionSurface(
                 onClick = { LanguageStore.select(context, language) },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
@@ -453,8 +454,8 @@ private fun ThemeSelectionCard(
                         (if (isApplied) tr("Currently applied.") else "")
                 }
                 .focusable()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ThemeCheckbox(isChecked = isChecked)
@@ -463,7 +464,7 @@ private fun ThemeSelectionCard(
 
         Column(modifier = Modifier.weight(1f)) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -534,7 +535,7 @@ private fun ThemeStatusBadge(
                 Modifier
                     .clip(TuneFlowShapes.avatar)
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .padding(horizontal = TuneFlowSpacing.xs, vertical = 2.dp),
         ) {
             Text(
                 text = tr("Active"),
@@ -549,7 +550,7 @@ private fun ThemeStatusBadge(
                 Modifier
                     .clip(TuneFlowShapes.avatar)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                    .padding(horizontal = TuneFlowSpacing.xs, vertical = 2.dp),
         ) {
             Text(
                 text = tr("Checked"),
@@ -568,7 +569,7 @@ private fun ThemeColorSwatches(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SwatchCircle(color = previewColors.background, label = tr("Background"))
@@ -634,7 +635,7 @@ private fun MotionSelectionChip(
                     contentDescription = "$label. ${if (isSelected) tr("Selected.") else ""}"
                 }
                 .focusable()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
         contentAlignment = Alignment.Center,
     ) {
         Text(

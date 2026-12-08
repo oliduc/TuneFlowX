@@ -46,7 +46,7 @@ fun TuneFlowFocusableCard(
     selected: Boolean = false,
     enabled: Boolean = true,
     shape: Shape = TuneFlowShapes.card,
-    contentPadding: PaddingValues = PaddingValues(12.dp),
+    contentPadding: PaddingValues = PaddingValues(TuneFlowSpacing.s),
     onFocusedChange: (Boolean) -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -72,7 +72,7 @@ fun TuneFlowActionSurface(
     accent: Boolean = false,
     enabled: Boolean = true,
     shape: Shape = TuneFlowShapes.button,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
     contentAlignment: Alignment = Alignment.Center,
     onFocusedChange: (Boolean) -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
@@ -221,7 +221,7 @@ fun TuneFlowTrackRow(
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = TuneFlowSpacing.m),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
@@ -237,7 +237,7 @@ fun TuneFlowTrackRow(
         }
         if (showDivider) {
             HorizontalDivider(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 16.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = TuneFlowSpacing.m),
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.08f),
             )
         }

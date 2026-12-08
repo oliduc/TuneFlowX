@@ -43,6 +43,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trMessage
@@ -82,7 +83,7 @@ internal fun AppUpdateDialog(
                     Modifier
                         .then(
                             if (LocalPortraitScreen.current) {
-                                Modifier.safeDrawingPadding().padding(12.dp).fillMaxWidth()
+                                Modifier.safeDrawingPadding().padding(TuneFlowSpacing.s).fillMaxWidth()
                             } else {
                                 Modifier.width(660.dp)
                             },
@@ -90,7 +91,7 @@ internal fun AppUpdateDialog(
                         .clip(TuneFlowShapes.panel)
                         .background(MaterialTheme.colorScheme.surface)
                         .padding(28.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
             ) {
                 Text(
                     text = state.title(),
@@ -217,7 +218,7 @@ private fun UpdateDialogActions(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s, Alignment.End),
     ) {
         OutlinedButton(
             onClick = onLater,

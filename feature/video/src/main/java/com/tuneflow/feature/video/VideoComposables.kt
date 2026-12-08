@@ -79,6 +79,7 @@ import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trMessage
@@ -309,10 +310,10 @@ private fun NativeVideoControlsOverlay(
                         .align(Alignment.Center)
                         .clip(MaterialTheme.shapes.medium)
                         .background(Color.Black.copy(alpha = 0.72f))
-                        .padding(horizontal = 28.dp, vertical = 22.dp)
+                        .padding(horizontal = 28.dp, vertical = TuneFlowSpacing.l)
                         .testTag("native-video-loading"),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(46.dp),
@@ -333,8 +334,8 @@ private fun NativeVideoControlsOverlay(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.82f))
-                        .padding(horizontal = 34.dp, vertical = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(horizontal = 34.dp, vertical = TuneFlowSpacing.l),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             ) {
                 VideoTrackDetailsBlock(trackDetails)
                 LinearProgressIndicator(
@@ -437,14 +438,14 @@ private fun NativeVideoControlsOverlay(
                 }
                 if (LocalPortraitScreen.current) {
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                     ) {
                         buttons()
                     }
                 } else {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         buttons()
@@ -452,8 +453,8 @@ private fun NativeVideoControlsOverlay(
                 }
                 if (qualityMenuVisible) {
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                     ) {
                         controls.qualities.forEach { option ->
                             VideoTextButton(
@@ -473,7 +474,7 @@ private fun NativeVideoControlsOverlay(
                 if (captionMenuVisible) {
                     LazyColumn(
                         modifier = Modifier.width(320.dp).height(180.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
                     ) {
                         item {
                             VideoTextButton(
@@ -657,8 +658,8 @@ fun VideoCandidateLoadingPanel(modifier: Modifier = Modifier) {
                 .clip(MaterialTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f), MaterialTheme.shapes.large)
-                .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Text(
             text = tr("Finding YouTube videos"),
@@ -685,8 +686,8 @@ private fun VideoCandidateSkeletonRow(color: Color) {
                 .height(82.dp)
                 .clip(MaterialTheme.shapes.medium)
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.14f), MaterialTheme.shapes.medium)
-                .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(TuneFlowSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -738,8 +739,8 @@ fun VideoCandidatePicker(
                 .clip(MaterialTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f), MaterialTheme.shapes.large)
-                .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Text(
             text = tr("Choose a YouTube video"),
@@ -754,7 +755,7 @@ fun VideoCandidatePicker(
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             itemsIndexed(candidates, key = { _, candidate -> candidate.videoId }) { index, candidate ->
                 VideoCandidateRow(
@@ -789,7 +790,7 @@ fun VideoDisclosureOverlay(
                 Modifier
                     .then(
                         if (LocalPortraitScreen.current) {
-                            Modifier.padding(horizontal = 12.dp).fillMaxWidth()
+                            Modifier.padding(horizontal = TuneFlowSpacing.s).fillMaxWidth()
                         } else {
                             Modifier.width(620.dp)
                         },
@@ -798,7 +799,7 @@ fun VideoDisclosureOverlay(
                     .background(MaterialTheme.colorScheme.surface)
                     .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
                     .padding(28.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
         ) {
             Text(
                 text = tr("Use YouTube video?"),
@@ -815,7 +816,7 @@ fun VideoDisclosureOverlay(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                 VideoTextButton(
                     label = tr("Continue"),
                     enabled = true,
@@ -849,8 +850,8 @@ fun VideoErrorCard(
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.84f))
                 .semantics { liveRegion = LiveRegionMode.Assertive }
-                .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.s),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -903,8 +904,8 @@ private fun VideoCandidateRow(
                             formatVideoDuration(candidate.durationMs),
                         )
                 }
-                .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(TuneFlowSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(

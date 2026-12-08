@@ -42,6 +42,7 @@ import com.tuneflow.core.design.LocalCompactScreen
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
 import kotlinx.coroutines.launch
@@ -168,7 +169,7 @@ private fun LyricLineRow(
                 .onFocusChanged { focused = it.hasFocus }
                 .focusOutline(focused, TuneFlowShapes.row)
                 .then(if (interactive) Modifier.focusable() else Modifier)
-                .padding(horizontal = 14.dp, vertical = 5.dp),
+                .padding(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xxs),
         style =
             when {
                 heading -> MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
@@ -250,8 +251,8 @@ internal fun LyricsPanel(
                         else -> false
                     }
                 }
-                .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(TuneFlowSpacing.m),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

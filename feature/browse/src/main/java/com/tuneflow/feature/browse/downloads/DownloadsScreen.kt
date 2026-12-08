@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowShapes
+import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.TrackSummary
@@ -124,19 +125,19 @@ fun DownloadsScreen(
             text = tr("Nothing downloaded yet. Tap ↓ beside a track or on an album."),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = modifier.padding(top = 12.dp),
+            modifier = modifier.padding(top = TuneFlowSpacing.s),
         )
         return
     }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         contentPadding = PaddingValues(bottom = 32.dp),
     ) {
         item(key = "summary") {
             val size = Formatter.formatShortFileSize(LocalContext.current, all.sumOf { it.sizeBytes })
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                 Text(
                     text = trCount(all.size, "{0} track", "{0} tracks") + " • " + size,
                     style = MaterialTheme.typography.titleMedium,
@@ -154,7 +155,7 @@ fun DownloadsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
                     if (all.any { it.state == DownloadState.Done }) {
                         ShuffleButton(label = tr("Shuffle all"), onClick = { shuffle(all) })
                     }
@@ -197,11 +198,11 @@ private fun AlbumHeader(
 ) {
     val size = Formatter.formatShortFileSize(LocalContext.current, album.entries.sumOf { it.sizeBytes })
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = TuneFlowSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TuneFlowArtwork(
@@ -230,13 +231,13 @@ private fun AlbumHeader(
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
             if (album.entries.any { it.state == DownloadState.Done }) {
                 TuneFlowActionSurface(
                     onClick = onPlay,
                     accent = true,
                     modifier = Modifier.semantics { role = Role.Button },
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                    contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
                 ) {
                     Text(
                         text = "▶ " + tr("Play"),
@@ -266,7 +267,7 @@ private fun DownloadedTrackRow(
         }
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TuneFlowActionSurface(
@@ -277,11 +278,11 @@ private fun DownloadedTrackRow(
                     .heightIn(min = 56.dp)
                     .semantics(mergeDescendants = true) { role = Role.Button },
             shape = TuneFlowShapes.row,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = TuneFlowSpacing.s, vertical = TuneFlowSpacing.xs),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -330,7 +331,7 @@ private fun ShuffleButton(
     TuneFlowActionSurface(
         onClick = onClick,
         modifier = Modifier.semantics { role = Role.Button },
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
     ) {
         Text(
             text = "⤮ $label",
@@ -357,7 +358,7 @@ private fun RemoveButton(
                 role = Role.Button
                 contentDescription = if (asked) shown else description
             },
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
     ) {
         Text(
             text = shown,
