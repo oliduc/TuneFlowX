@@ -8,20 +8,17 @@ import org.junit.Test
 
 class TuneFlowShapesTest {
     @Test
-    fun rectangularTokensUseApprovedTightRadius() {
-        val expected = RoundedCornerShape(8.dp)
+    fun rectangularTokensUseThreeRadiusLevels() {
+        val small = RoundedCornerShape(8.dp)
+        val medium = RoundedCornerShape(12.dp)
+        val large = RoundedCornerShape(20.dp)
 
-        listOf(
-            TuneFlowShapes.surface,
-            TuneFlowShapes.container,
-            TuneFlowShapes.card,
-            TuneFlowShapes.button,
-            TuneFlowShapes.row,
-            TuneFlowShapes.field,
-            TuneFlowShapes.panel,
-            TuneFlowShapes.badge,
-            TuneFlowShapes.artwork,
-        ).forEach { shape -> assertEquals(expected, shape) }
+        listOf(TuneFlowShapes.button, TuneFlowShapes.row, TuneFlowShapes.field, TuneFlowShapes.badge)
+            .forEach { shape -> assertEquals(small, shape) }
+        listOf(TuneFlowShapes.card, TuneFlowShapes.panel, TuneFlowShapes.artwork)
+            .forEach { shape -> assertEquals(medium, shape) }
+        listOf(TuneFlowShapes.surface, TuneFlowShapes.container)
+            .forEach { shape -> assertEquals(large, shape) }
     }
 
     @Test

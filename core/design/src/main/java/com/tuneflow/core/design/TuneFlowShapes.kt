@@ -6,17 +6,19 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 object TuneFlowShapes {
-    private val tightRectangle = RoundedCornerShape(8.dp)
+    private val small = RoundedCornerShape(8.dp)
+    private val medium = RoundedCornerShape(12.dp)
+    private val large = RoundedCornerShape(20.dp)
 
-    val surface = tightRectangle
-    val container = tightRectangle
-    val card = tightRectangle
-    val button = tightRectangle
-    val row = tightRectangle
-    val field = tightRectangle
-    val panel = tightRectangle
-    val badge = tightRectangle
-    val artwork = tightRectangle
+    val surface = large
+    val container = large
+    val card = medium
+    val button = small
+    val row = small
+    val field = small
+    val panel = medium
+    val badge = small
+    val artwork = medium
 
     val avatar = CircleShape
     val iconButton = CircleShape
