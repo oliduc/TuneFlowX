@@ -151,7 +151,10 @@ class MainActivity : ComponentActivity() {
                 localCopies = { session, trackId -> downloads?.localCopy(session, trackId) },
             )
         val lyricsRepository = LyricsRepository(sessionStore)
-        val scrobbleReporter = NavidromeScrobbleReporter(sessionStore)
+        val pendingScrobbles = StoredPendingScrobbles(applicationContext)
+        val scrobbleReporter = NavidromeScrobbleReporter(sessionStore, pendingScrobbles)
+        // Plays left unsent by a former session are sent now, or when the network allows.
+        if (pendingScrobbles.all().isNotEmpty()) StoredPendingScrobbles.schedule(applicationContext)
         val appUpdateCoordinator =
             AppUpdateCoordinator(
                 repository =

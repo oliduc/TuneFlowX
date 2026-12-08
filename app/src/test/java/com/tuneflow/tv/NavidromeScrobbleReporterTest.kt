@@ -2,6 +2,7 @@ package com.tuneflow.tv
 
 import com.tuneflow.core.network.NavidromeClient
 import com.tuneflow.core.network.NavidromeClientProvider
+import com.tuneflow.core.network.NetworkErrorKind
 import com.tuneflow.core.network.NetworkResult
 import com.tuneflow.core.network.SessionData
 import com.tuneflow.core.player.ScrobbleSubmission
@@ -73,6 +74,51 @@ class NavidromeScrobbleReporterTest {
             assertTrue(diagnostics.single().contains("playback continues"))
         }
 
+    @Test
+    fun `play made while offline is kept and sent when the server answers again`() =
+        runTest {
+            val session = session("user")
+            val store = MemoryPendingScrobbles()
+            val client = RecordingNavidromeClient(session, NetworkResult.Error("offline", NetworkErrorKind.Network))
+            val reporter =
+                NavidromeScrobbleReporter(
+                    currentSession = { session },
+                    clientProvider = NavidromeClientProvider { client },
+                    diagnostic = {},
+                    pending = store,
+                )
+            val play = ScrobbleSubmission(requireNotNull(reporter.currentAccountKey()), "track-id", 1_234_567L)
+
+            reporter.scrobble(play)
+            assertEquals(listOf(play), store.all())
+
+            client.result = NetworkResult.Success(Unit)
+            assertTrue(reporter.flushPending())
+
+            assertTrue(store.all().isEmpty())
+            // The original time is sent, not the time of the sending.
+            assertEquals("track-id" to 1_234_567L, client.submissions.last())
+        }
+
+    @Test
+    fun `refusal of the server is not kept`() =
+        runTest {
+            val session = session("user")
+            val store = MemoryPendingScrobbles()
+            val client = RecordingNavidromeClient(session, NetworkResult.Error("unknown track", NetworkErrorKind.Server, code = 70))
+            val reporter =
+                NavidromeScrobbleReporter(
+                    currentSession = { session },
+                    clientProvider = NavidromeClientProvider { client },
+                    diagnostic = {},
+                    pending = store,
+                )
+
+            reporter.scrobble(ScrobbleSubmission(requireNotNull(reporter.currentAccountKey()), "track-id", 1L))
+
+            assertTrue(store.all().isEmpty())
+        }
+
     private fun session(username: String) =
         SessionData(
             serverUrl = "https://music.example.com",
@@ -84,7 +130,7 @@ class NavidromeScrobbleReporterTest {
 
 private class RecordingNavidromeClient(
     session: SessionData,
-    private val result: NetworkResult<Unit> = NetworkResult.Success(Unit),
+    var result: NetworkResult<Unit> = NetworkResult.Success(Unit),
 ) : NavidromeClient(session) {
     val submissions = mutableListOf<Pair<String, Long>>()
 
@@ -94,5 +140,19 @@ private class RecordingNavidromeClient(
     ): NetworkResult<Unit> {
         submissions += trackId to startedAtEpochMs
         return result
+    }
+}
+
+private class MemoryPendingScrobbles : PendingScrobbles {
+    private val plays = mutableListOf<ScrobbleSubmission>()
+
+    override fun add(submission: ScrobbleSubmission) {
+        plays += submission
+    }
+
+    override fun all(): List<ScrobbleSubmission> = plays.toList()
+
+    override fun remove(submission: ScrobbleSubmission) {
+        plays -= submission
     }
 }
