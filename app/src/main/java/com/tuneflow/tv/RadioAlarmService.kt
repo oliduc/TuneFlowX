@@ -100,8 +100,7 @@ class RadioAlarmService : Service() {
     }
 
     /** The music listened to last, kept by the player; null when there is none. */
-    private suspend fun lastQueue(): PlaybackQueue? =
-        QueueStore(applicationContext).queueFlow.first()?.takeIf { it.items.isNotEmpty() }
+    private suspend fun lastQueue(): PlaybackQueue? = QueueStore(applicationContext).queueFlow.first()?.takeIf { it.items.isNotEmpty() }
 
     /** Follows the alarm: it ends with a pause, and the ringtone takes over if nothing can be heard. */
     private fun watch(
