@@ -15,7 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -52,17 +56,37 @@ fun TuneFlowTheme(
     }
 }
 
+/**
+ * The voice of the titles: Outfit (SIL Open Font License), a variable font. Android 8 and later draw
+ * its weights; earlier versions keep the system font, for their text would otherwise come out thin.
+ */
+@OptIn(ExperimentalTextApi::class)
+private val TitleFont: FontFamily =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        FontFamily(
+            listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+                Font(
+                    resId = R.font.outfit_variable,
+                    weight = weight,
+                    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+                )
+            },
+        )
+    } else {
+        FontFamily.Default
+    }
+
 private val TuneFlowTypography =
     Typography(
-        displayLarge = TextStyle(fontSize = 48.sp, lineHeight = 56.sp, fontWeight = FontWeight.Bold),
-        displayMedium = TextStyle(fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold),
-        displaySmall = TextStyle(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold),
-        headlineLarge = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold),
-        headlineMedium = TextStyle(fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
-        headlineSmall = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
-        titleLarge = TextStyle(fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
-        titleMedium = TextStyle(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
-        titleSmall = TextStyle(fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+        displayLarge = TextStyle(fontFamily = TitleFont, fontSize = 48.sp, lineHeight = 56.sp, fontWeight = FontWeight.Bold),
+        displayMedium = TextStyle(fontFamily = TitleFont, fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold),
+        displaySmall = TextStyle(fontFamily = TitleFont, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold),
+        headlineLarge = TextStyle(fontFamily = TitleFont, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold),
+        headlineMedium = TextStyle(fontFamily = TitleFont, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
+        headlineSmall = TextStyle(fontFamily = TitleFont, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+        titleLarge = TextStyle(fontFamily = TitleFont, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
+        titleMedium = TextStyle(fontFamily = TitleFont, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
+        titleSmall = TextStyle(fontFamily = TitleFont, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
         bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
         bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal),
         bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal),
