@@ -206,6 +206,7 @@ internal fun ShellContent(
                         viewModel = homeCategoryViewModel,
                         onPlayTracks = onPlayTracks,
                         onShuffleTracks = onShuffleTracks,
+                        onOpenArtist = onOpenArtist,
                     )
                 }
             }
