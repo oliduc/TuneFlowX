@@ -9,15 +9,21 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +45,28 @@ import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.ArtistSummary
 import com.tuneflow.core.network.TrackSummary
 
+/** The orders in which the artists can be listed. */
+enum class ArtistSort(val label: String) {
+    NameAscending("Name A–Z"),
+    NameDescending("Name Z–A"),
+    AlbumsDescending("Most albums"),
+    AlbumsAscending("Fewest albums"),
+}
+
+/** The artists in the order chosen; those with as many albums are put by name. */
+fun sortArtists(
+    artists: List<ArtistSummary>,
+    sort: ArtistSort,
+): List<ArtistSummary> {
+    val byName = compareBy<ArtistSummary, String>(String.CASE_INSENSITIVE_ORDER) { it.name }
+    return when (sort) {
+        ArtistSort.NameAscending -> artists.sortedWith(byName)
+        ArtistSort.NameDescending -> artists.sortedWith(byName.reversed())
+        ArtistSort.AlbumsDescending -> artists.sortedWith(compareByDescending<ArtistSummary> { it.albumCount }.then(byName))
+        ArtistSort.AlbumsAscending -> artists.sortedWith(compareBy<ArtistSummary> { it.albumCount }.then(byName))
+    }
+}
+
 /**
  * The artists of the library, each with a picture and the number of its albums.
  * Choosing an artist plays all of their songs; the button below shuffles them.
@@ -52,26 +80,31 @@ fun ArtistsLibraryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.load(HomeCategoryKind.Artists) }
+    var sort by rememberSaveable { mutableStateOf(ArtistSort.NameAscending) }
     val artists = if (state.category == HomeCategoryKind.Artists) state.artists else emptyList()
+    val sorted = remember(artists, sort) { sortArtists(artists, sort) }
     when {
         artists.isNotEmpty() ->
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = artistsTileSize()),
-                modifier = modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                // Room for a focused tile to grow without being cut.
-                contentPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 6.dp, bottom = 32.dp),
-            ) {
-                items(artists, key = { it.id }) { artist ->
-                    ArtistLibraryTile(
-                        artist = artist,
-                        isCollecting = state.collectingArtistId == artist.id,
-                        failed = state.failedArtistId == artist.id,
-                        busy = state.collectingArtistId != null,
-                        onPlay = { viewModel.collectArtistTracks(artist.id) { onPlayTracks(it, 0) } },
-                        onShuffle = { viewModel.collectArtistTracks(artist.id, onShuffleTracks) },
-                    )
+            Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ArtistSortRow(sort) { sort = it }
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = artistsTileSize()),
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    // Room for a focused tile to grow without being cut.
+                    contentPadding = PaddingValues(start = 6.dp, top = 6.dp, end = 6.dp, bottom = 32.dp),
+                ) {
+                    items(sorted, key = { it.id }) { artist ->
+                        ArtistLibraryTile(
+                            artist = artist,
+                            isCollecting = state.collectingArtistId == artist.id,
+                            failed = state.failedArtistId == artist.id,
+                            busy = state.collectingArtistId != null,
+                            onPlay = { viewModel.collectArtistTracks(artist.id) { onPlayTracks(it, 0) } },
+                            onShuffle = { viewModel.collectArtistTracks(artist.id, onShuffleTracks) },
+                        )
+                    }
                 }
             }
         state.isLoading || state.category != HomeCategoryKind.Artists ->
@@ -88,6 +121,30 @@ fun ArtistsLibraryScreen(
                 color = if (state.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = modifier.padding(8.dp),
             )
+    }
+}
+
+/** The choice of the order, a row of buttons that slides under the finger. */
+@Composable
+private fun ArtistSortRow(
+    current: ArtistSort,
+    onSelect: (ArtistSort) -> Unit,
+) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
+        items(ArtistSort.entries) { option ->
+            TuneFlowActionSurface(
+                onClick = { onSelect(option) },
+                selected = option == current,
+                modifier = Modifier.semantics { role = Role.RadioButton },
+            ) {
+                Text(
+                    text = tr(option.label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
