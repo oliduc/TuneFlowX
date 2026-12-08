@@ -28,16 +28,21 @@ fun nowOnAirFromStreamTitle(text: String): NowOnAir? {
     return if (artist.isEmpty() || song.isEmpty()) NowOnAir(show = title) else NowOnAir(song = song, artist = artist)
 }
 
+private val RADIO_FRANCE_HOST = Regex("""(?:radiofrance|fipradio|franceinter|franceinfo|francemusique|franceculture|mouv)\.fr""")
+
+// The station comes alone ("franceinter.m3u8", "franceinter/") or with a quality ("franceinter-midfi"):
+// a web radio such as "fip_rock-midfi" is not the main programme.
 private val RADIO_FRANCE_STREAM =
-    Regex(
-        """(?:radiofrance|fipradio)\.fr/(?:[^?]*/)?""" +
-            """(franceinter|franceinfo|francemusique|franceculture|mouv|fip)[-_](?:midfi|lofi|hifi)""",
-    )
+    Regex("""(?<!\w)(franceinter|franceinfo|francemusique|franceculture|mouv|fip)(?:[-_](?:midfi|lofi|hifi)|(?=[./?]|$))""")
 private val RADIO_FRANCE_NUMBERS =
     mapOf("franceinter" to 1, "franceinfo" to 2, "francemusique" to 4, "franceculture" to 5, "mouv" to 6, "fip" to 7)
 
 /** The number Radio France gives to the station of a stream, for its main stations. */
-fun radioFranceNumber(streamUrl: String): Int? = RADIO_FRANCE_STREAM.find(streamUrl)?.let { RADIO_FRANCE_NUMBERS[it.groupValues[1]] }
+fun radioFranceNumber(streamUrl: String): Int? =
+    RADIO_FRANCE_STREAM
+        .takeIf { RADIO_FRANCE_HOST.containsMatchIn(streamUrl) }
+        ?.find(streamUrl)
+        ?.let { RADIO_FRANCE_NUMBERS[it.groupValues[1]] }
 
 /** The programme Radio France publishes for its stations. */
 class RadioFranceProgramme internal constructor(

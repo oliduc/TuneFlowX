@@ -26,6 +26,11 @@ class RadioNowPlayingTest {
     fun onlyTheMainStationsOfRadioFranceAreKnown() {
         assertEquals(7, radioFranceNumber("https://icecast.radiofrance.fr/fip-midfi.mp3?id=radiofrance"))
         assertEquals(1, radioFranceNumber("https://direct.radiofrance.fr/live/franceinter-lofi.mp3"))
+        assertEquals(1, radioFranceNumber("http://direct.franceinter.fr/live/franceinter-midfi.mp3"))
+        assertEquals(1, radioFranceNumber("https://stream.radiofrance.fr/franceinter/franceinter.m3u8?id=radiofrance"))
+        assertEquals(7, radioFranceNumber("https://icecast.radiofrance.fr/fip-midfi.mp3"))
+        assertNull(radioFranceNumber("https://icecast.radiofrance.fr/fip_rock-midfi.mp3"))
+        assertNull(radioFranceNumber("https://example.com/franceinter-midfi.mp3"))
         assertNull(radioFranceNumber("https://icecast.radiofrance.fr/fipjazz-midfi.mp3"))
         assertNull(radioFranceNumber("https://icecast.rtl.fr/rtl-1-44-128"))
     }
