@@ -19,10 +19,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowButtonPadding
 import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
@@ -239,7 +238,7 @@ private fun AlbumHeader(
                     onClick = onPlay,
                     accent = true,
                     modifier = Modifier.semantics { role = Role.Button },
-                    contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+                    contentPadding = TuneFlowButtonPadding.standard,
                 ) {
                     Text(
                         text = "▶ " + tr("Play"),
@@ -338,7 +337,7 @@ private fun ShuffleButton(
     TuneFlowActionSurface(
         onClick = onClick,
         modifier = Modifier.semantics { role = Role.Button },
-        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+        contentPadding = TuneFlowButtonPadding.standard,
     ) {
         Text(
             text = "⤮ $label",
@@ -365,7 +364,7 @@ private fun RemoveButton(
                 role = Role.Button
                 contentDescription = if (asked) shown else description
             },
-        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+        contentPadding = TuneFlowButtonPadding.standard,
     ) {
         Text(
             text = shown,

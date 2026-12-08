@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -35,11 +34,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +63,7 @@ import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.ThemePreviewColors
 import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowButtonPadding
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowThemeDefinition
@@ -261,7 +259,7 @@ internal fun AppSettingsDialog(
                         TuneFlowActionSurface(
                             onClick = onOpenLog,
                             shape = TuneFlowShapes.row,
-                            contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+                            contentPadding = TuneFlowButtonPadding.standard,
                             onFocusedChange = { if (it) onPreviewTheme(selectedThemeId) },
                             modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
                         ) {
@@ -283,7 +281,7 @@ internal fun AppSettingsDialog(
                         TuneFlowActionSurface(
                             onClick = onCancelTheme,
                             shape = TuneFlowShapes.button,
-                            contentPadding = PaddingValues(horizontal = TuneFlowSpacing.l, vertical = TuneFlowSpacing.s),
+                            contentPadding = TuneFlowButtonPadding.standard,
                             modifier =
                                 Modifier
                                     .onFocusChanged { if (it.isFocused) onPreviewTheme(selectedThemeId) }
@@ -304,7 +302,7 @@ internal fun AppSettingsDialog(
                             onClick = { onSaveTheme(selectedThemeId) },
                             accent = true,
                             shape = TuneFlowShapes.button,
-                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = TuneFlowSpacing.s),
+                            contentPadding = TuneFlowButtonPadding.standard,
                             modifier =
                                 Modifier
                                     .onFocusChanged { if (it.isFocused) onPreviewTheme(selectedThemeId) }
@@ -357,7 +355,7 @@ private fun AppearanceSection(
                 onClick = { onSelect(mode) },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+                contentPadding = TuneFlowButtonPadding.standard,
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
@@ -391,7 +389,7 @@ private fun LanguageSection(onFocus: () -> Unit) {
                 onClick = { LanguageStore.select(context, language) },
                 selected = isSelected,
                 shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+                contentPadding = TuneFlowButtonPadding.standard,
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {

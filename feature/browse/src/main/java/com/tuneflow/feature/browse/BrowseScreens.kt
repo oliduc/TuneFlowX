@@ -47,12 +47,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -96,6 +94,7 @@ import com.tuneflow.core.design.TrackFavoriteButton
 import com.tuneflow.core.design.TrackRowFocusTarget
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowButtonPadding
 import com.tuneflow.core.design.TuneFlowFocusColor
 import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
@@ -265,7 +264,7 @@ private fun AlbumSortBar(
                 onClick = { onSelected(sort) },
                 selected = isSelected,
                 shape = TuneFlowShapes.badge,
-                contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.xs),
+                contentPadding = TuneFlowButtonPadding.compact,
                 modifier =
                     Modifier.semantics(mergeDescendants = true) {
                         contentDescription = tr("Sort albums by {0}", tr(sort.label))
@@ -2728,7 +2727,7 @@ private fun BrowseActionButton(
                 }
             },
         accent = true,
-        contentPadding = PaddingValues(horizontal = TuneFlowSpacing.m, vertical = TuneFlowSpacing.s),
+        contentPadding = TuneFlowButtonPadding.standard,
         onClick = onClick,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(

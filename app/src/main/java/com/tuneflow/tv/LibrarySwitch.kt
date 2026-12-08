@@ -3,7 +3,6 @@ package com.tuneflow.tv
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowButtonPadding
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.compactOr
 import com.tuneflow.core.design.tr
@@ -58,7 +58,7 @@ internal fun LibraryPage(
                                 tr("{0} view. ", label) + if (isSelected) tr("Selected.") else ""
                         },
                     selected = isSelected,
-                    contentPadding = PaddingValues(horizontal = compactOr(14.dp, 22.dp), vertical = compactOr(8.dp, 10.dp)),
+                    contentPadding = TuneFlowButtonPadding.standard,
                 ) {
                     Text(
                         text = label,
