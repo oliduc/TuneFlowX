@@ -25,6 +25,7 @@ import com.tuneflow.core.network.radio.NowOnAir
 import com.tuneflow.core.network.radio.RadioFranceProgramme
 import com.tuneflow.core.network.radio.nowOnAirFromStreamTitle
 import com.tuneflow.core.network.radio.radioFranceNumber
+import com.tuneflow.core.network.radio.radioFrancePodcastPage
 import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.core.player.PlaybackStatus
 import com.tuneflow.core.player.TvPlayerManager
@@ -142,7 +143,16 @@ internal fun RadioOnAir(
             )
         }
         // A television has nowhere to open these pages.
-        val links = if (LocalCompactScreen.current) songSearchLinks(onAir) else emptyList()
+        val compact = LocalCompactScreen.current
+        val podcasts = if (compact && onAir.show != null) radioFrancePodcastPage(streamUrl) else null
+        val links = if (compact) songSearchLinks(onAir) else emptyList()
+        if (podcasts != null) {
+            val uriHandler = LocalUriHandler.current
+            RadioButtonLabel(
+                label = tr("Podcasts of this radio"),
+                onClick = { runCatching { uriHandler.openUri(podcasts) } },
+            )
+        }
         if (links.isNotEmpty()) {
             val uriHandler = LocalUriHandler.current
             FlowRow(
