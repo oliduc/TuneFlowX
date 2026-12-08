@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.LocalCompactScreen
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
+import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
@@ -70,7 +74,7 @@ fun sortArtists(
 
 /**
  * The artists of the library, each with a picture and the number of its albums.
- * Choosing an artist plays all of their songs; the button below shuffles them.
+ * Choosing an artist plays all of their songs; the round button on the picture shuffles them.
  */
 @Composable
 fun ArtistsLibraryScreen(
@@ -163,68 +167,66 @@ private fun ArtistLibraryTile(
 ) {
     val albumCount = trCount(artist.albumCount, "{0} album", "{0} albums")
     Column(verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
-        FocusScaleCard(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                        contentDescription = tr("Artist: {0}, {1}", artist.name, albumCount)
-                    },
-            onClick = { if (!busy) onPlay() },
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        Box {
+            FocusScaleCard(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics(mergeDescendants = true) {
+                            role = Role.Button
+                            contentDescription = tr("Artist: {0}, {1}", artist.name, albumCount)
+                        },
+                onClick = { if (!busy) onPlay() },
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .clip(TuneFlowShapes.card)
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f)),
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                 ) {
-                    TuneFlowArtwork(
-                        model = artist.artUrl,
-                        contentDescription = null,
-                        width = 190.dp,
-                        height = 190.dp,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        placeholderText = artist.name,
-                    )
-                    Text(
-                        text = albumCount,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    Box(
                         modifier =
                             Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(TuneFlowSpacing.xs)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
-                                .padding(horizontal = TuneFlowSpacing.xs, vertical = 3.dp),
+                                .fillMaxWidth()
+                                .aspectRatio(1f)
+                                .clip(TuneFlowShapes.card)
+                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.82f)),
+                    ) {
+                        TuneFlowArtwork(
+                            model = artist.artUrl,
+                            contentDescription = null,
+                            width = 190.dp,
+                            height = 190.dp,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            placeholderText = artist.name,
+                        )
+                        Text(
+                            text = albumCount,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(TuneFlowSpacing.xs)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f))
+                                    .padding(horizontal = TuneFlowSpacing.xs, vertical = 3.dp),
+                        )
+                    }
+                    Text(
+                        text = artist.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    text = artist.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
-        }
-        TuneFlowActionSurface(
-            onClick = { if (!busy) onShuffle() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = if (isCollecting) tr("Loading…") else tr("Shuffle"),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+            ArtistShuffleChip(
+                artistName = artist.name,
+                loading = isCollecting,
+                onClick = { if (!busy) onShuffle() },
+                modifier = Modifier.align(Alignment.TopStart).padding(TuneFlowSpacing.s),
             )
         }
         if (failed) {
@@ -236,3 +238,35 @@ private fun ArtistLibraryTile(
         }
     }
 }
+
+/** A small round button over the picture: shuffles all the songs of the artist. */
+@Composable
+private fun ArtistShuffleChip(
+    artistName: String,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TuneFlowActionSurface(
+        onClick = onClick,
+        shape = TuneFlowShapes.iconButton,
+        contentPadding = PaddingValues(0.dp),
+        modifier =
+            modifier.size(44.dp).semantics {
+                role = Role.Button
+                contentDescription = tr("Shuffle") + " " + artistName
+            },
+    ) {
+        if (loading) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                imageVector = TuneFlowIcons.Shuffle,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
