@@ -343,6 +343,7 @@ internal val FrenchTranslations: Map<String, String> =
         "Not selected" to "Non sélectionné",
         "Play" to "Lire",
         "Shuffle" to "Aléatoire",
+        "Shuffle all" to "Tout en aléatoire",
         "{0}h " to "{0} h ",
         "{0}m" to "{0} min",
         "Synchronized lyrics" to "Paroles synchronisées",

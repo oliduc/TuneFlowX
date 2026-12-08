@@ -89,6 +89,7 @@ private fun DownloadEntry.toTrack(cover: String?): TrackSummary =
 @Suppress("CyclomaticComplexMethod", "ReturnCount")
 fun DownloadsScreen(
     onPlayTracks: (tracks: List<TrackSummary>, index: Int) -> Unit,
+    onShuffleTracks: (tracks: List<TrackSummary>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalDownloads.current ?: return
@@ -110,6 +111,12 @@ fun DownloadsScreen(
         if (ready.isEmpty()) return
         val index = ready.indexOfFirst { it.key == from?.key }.coerceAtLeast(0)
         onPlayTracks(ready.map { it.toTrack(cover(it)) }, index)
+    }
+
+    /** Shuffles the tracks of [from] that have arrived. */
+    fun shuffle(from: List<DownloadEntry>) {
+        val ready = from.filter { it.state == DownloadState.Done }
+        if (ready.isNotEmpty()) onShuffleTracks(ready.map { it.toTrack(cover(it)) })
     }
 
     if (all.isEmpty()) {
@@ -147,8 +154,13 @@ fun DownloadsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                RemoveButton(label = tr("Remove all"), description = tr("Remove all downloads")) {
-                    downloads.remove(all.map { it.key }.toSet())
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (all.any { it.state == DownloadState.Done }) {
+                        ShuffleButton(label = tr("Shuffle all"), onClick = { shuffle(all) })
+                    }
+                    RemoveButton(label = tr("Remove all"), description = tr("Remove all downloads")) {
+                        downloads.remove(all.map { it.key }.toSet())
+                    }
                 }
             }
         }
@@ -158,6 +170,7 @@ fun DownloadsScreen(
                     album = album,
                     cover = cover(album.entries.first()),
                     onPlay = { play(album, null) },
+                    onShuffle = { shuffle(album.entries) },
                     onRemove = { downloads.remove(album.entries.map { it.key }.toSet()) },
                 )
             }
@@ -179,6 +192,7 @@ private fun AlbumHeader(
     album: DownloadedAlbum,
     cover: String?,
     onPlay: () -> Unit,
+    onShuffle: () -> Unit,
     onRemove: () -> Unit,
 ) {
     val size = Formatter.formatShortFileSize(LocalContext.current, album.entries.sumOf { it.sizeBytes })
@@ -230,6 +244,7 @@ private fun AlbumHeader(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 }
+                ShuffleButton(label = tr("Shuffle"), onClick = onShuffle)
             }
             RemoveButton(label = tr("Remove"), description = tr("Remove {0}", album.title), onRemove = onRemove)
         }
@@ -304,6 +319,24 @@ private fun DownloadedTrackRow(
         ) {
             Text(text = "✕", color = MaterialTheme.colorScheme.onSurface)
         }
+    }
+}
+
+@Composable
+private fun ShuffleButton(
+    label: String,
+    onClick: () -> Unit,
+) {
+    TuneFlowActionSurface(
+        onClick = onClick,
+        modifier = Modifier.semantics { role = Role.Button },
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = "⤮ $label",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 

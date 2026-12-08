@@ -230,7 +230,7 @@ internal fun ShellContent(
             }
             ShellDestination.Downloads -> {
                 LibraryPage(selected = LibraryTab.Downloads, onSelect = onOpenLibrary) {
-                    DownloadsScreen(onPlayTracks = onPlayTracks)
+                    DownloadsScreen(onPlayTracks = onPlayTracks, onShuffleTracks = onShuffleTracks)
                 }
             }
             ShellDestination.Radio -> {
