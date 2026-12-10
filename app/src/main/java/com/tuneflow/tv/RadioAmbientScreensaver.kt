@@ -144,7 +144,11 @@ internal fun RadioAmbientOverlay(
                     contentDescription = null,
                     width = 1280.dp,
                     height = 720.dp,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom },
+                    modifier =
+                        Modifier.fillMaxSize().graphicsLayer {
+                            scaleX = zoom
+                            scaleY = zoom
+                        },
                     contentScale = ContentScale.Crop,
                     alpha = 0.55f,
                     showsNoCover = false,

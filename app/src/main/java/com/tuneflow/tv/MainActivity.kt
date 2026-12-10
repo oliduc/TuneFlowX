@@ -514,11 +514,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleKeyDown(event: KeyEvent): Boolean {
         val state = screensaver.state.value
-        return when (val action = resolveScreensaverKeyAction(
-                state.active,
-                event.keyCode,
-                radio = playerManager.queue.value.currentItem?.isLive == true,
-            )) {
+        val radio = playerManager.queue.value.currentItem?.isLive == true
+        return when (val action = resolveScreensaverKeyAction(state.active, event.keyCode, radio)) {
             ScreensaverKeyAction.RecordAndDispatch -> dispatchVideoMediaKeyOrSystem(event)
             ScreensaverKeyAction.DispatchMedia -> dispatchFullScreenMediaKey(event)
             else -> {

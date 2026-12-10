@@ -876,10 +876,22 @@ private fun PlaybackScreensaverOverlay(
     premiumFeaturesEnabled: Boolean,
     currentTimeText: String,
 ) {
-    playbackQueue.currentItem?.takeIf { it.isLive }?.let {
-        RadioAmbientOverlay(station = it, currentTimeText = currentTimeText)
-        return
+    val radio = playbackQueue.currentItem?.takeIf { it.isLive }
+    if (radio != null) {
+        RadioAmbientOverlay(station = radio, currentTimeText = currentTimeText)
+    } else {
+        MusicScreensaverOverlay(playbackQueue, playbackPositionMs, lyricsState, premiumFeaturesEnabled, currentTimeText)
     }
+}
+
+@Composable
+private fun MusicScreensaverOverlay(
+    playbackQueue: PlaybackQueue,
+    playbackPositionMs: Long,
+    lyricsState: LyricsUiState,
+    premiumFeaturesEnabled: Boolean,
+    currentTimeText: String,
+) {
     if (premiumFeaturesEnabled) {
         CinematicPlaybackScreensaverOverlay(
             playbackQueue = playbackQueue,
