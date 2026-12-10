@@ -26,6 +26,16 @@ interface PlaybackController {
         playWhenReady: Boolean = true,
     )
 
+    /**
+     * Keeps what is playing and puts [items] after it instead of the rest of the queue; starts the queue
+     * at once when nothing is playing or when it is a radio, which never ends.
+     */
+    fun replaceUpcoming(
+        items: List<QueueItem>,
+        sourcePlaylistId: String? = null,
+        sourcePlaylistName: String? = null,
+    ) = playQueue(items, 0, sourcePlaylistId, sourcePlaylistName)
+
     fun playFromIndex(
         index: Int,
         playWhenReady: Boolean = true,

@@ -349,6 +349,34 @@ class TvPlayerManager(
         persist()
     }
 
+    private fun isSongPlaying(): Boolean =
+        player.playWhenReady && (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
+
+    override fun replaceUpcoming(
+        items: List<QueueItem>,
+        sourcePlaylistId: String?,
+        sourcePlaylistName: String?,
+    ) {
+        val queue = _queue.value
+        val current = queue.currentItem
+        if (items.isEmpty() || current == null || current.isLive || !isSongPlaying() || player.mediaItemCount == 0) {
+            playQueue(items, 0, sourcePlaylistId, sourcePlaylistName)
+            return
+        }
+
+        val index = player.currentMediaItemIndex.coerceIn(0, queue.items.lastIndex)
+        if (index + 1 < player.mediaItemCount) player.removeMediaItems(index + 1, player.mediaItemCount)
+        player.addMediaItems(items.map { it.toMediaItem() })
+        _queue.value =
+            queue.copy(
+                items = queue.items.take(index + 1) + items,
+                currentIndex = index,
+                sourcePlaylistId = sourcePlaylistId?.trim()?.takeIf(String::isNotEmpty),
+                sourcePlaylistName = sourcePlaylistName?.trim()?.takeIf(String::isNotEmpty),
+            )
+        persist()
+    }
+
     override fun play() {
         if (_queue.value.items.isEmpty()) return
         lastError = null

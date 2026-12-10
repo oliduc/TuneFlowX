@@ -432,6 +432,21 @@ class VideoViewModel(
         }
     }
 
+    /** A shuffle asked while a song plays waits for the end of the song, a radio or a video is left at once. */
+    fun shuffleAfterCurrent(
+        items: List<QueueItem>,
+        sourcePlaylistId: String? = null,
+        sourcePlaylistName: String? = null,
+    ) {
+        if (items.isEmpty()) return
+        val waits = !externalVideoShown && !_videoPreferred.value
+        if (waits) {
+            audio.replaceUpcoming(items, sourcePlaylistId, sourcePlaylistName)
+        } else {
+            playQueue(items, 0, sourcePlaylistId, sourcePlaylistName)
+        }
+    }
+
     fun playFromIndex(index: Int) {
         if (audio.queue.value.items.isEmpty()) return
         changeAudioQueue { audio.playFromIndex(index, playWhenReady = !_videoPreferred.value) }

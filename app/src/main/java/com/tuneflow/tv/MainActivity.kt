@@ -1064,12 +1064,13 @@ private fun TuneFlowShell(
         tracks: List<com.tuneflow.core.network.TrackSummary>,
         sourcePlaylistId: String? = null,
         sourcePlaylistName: String? = null,
-    ) = playTracks(
-        tracks = tracks.shuffled(),
-        index = 0,
-        sourcePlaylistId = sourcePlaylistId,
-        sourcePlaylistName = sourcePlaylistName,
-    )
+    ) {
+        scope.launch {
+            val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
+            videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
+            playlistUsageStore.record(sourcePlaylistId)
+        }
+    }
 
     fun cycleStreamMode() {
         if (!canChangeStreamFormat(playbackState.queue.currentItem)) return
