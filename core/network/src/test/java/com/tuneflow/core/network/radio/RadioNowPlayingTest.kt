@@ -38,6 +38,50 @@ class RadioNowPlayingTest {
     }
 
     @Test
+    fun theEpisodePageAndTheNamedShowWinOverTheWrappingBlock() {
+        val info =
+            """
+            {"steps":{
+              "a":{"start":100,"end":200,"depth":1,"title":"Le 19h30","titleConcept":"Le 19h30/20h30","path":"franceinfo/podcasts/le-20-21"},
+              "b":{"start":100,"end":200,"depth":2,"title":"Israel","titleConcept":"Les informés","path":"franceinfo/podcasts/les-informes/episode-1"}
+            }}
+            """
+        val onAir = parseLiveMeta(info, 150)
+        assertEquals("https://www.radiofrance.fr/franceinfo/podcasts/les-informes/episode-1", onAir?.replayUrl)
+        assertEquals("Les informés · Israel", onAir?.show)
+        val concert =
+            """
+            {"steps":{
+              "a":{"start":100,"end":200,"depth":1,"title":"Vondracek joue Dvorak","titleConcept":"Le Concert du soir","path":"francemusique/podcasts/concert"},
+              "b":{"start":100,"end":200,"depth":2,"title":"Paris,Maison de la Radio/Janacek,Dvorak"}
+            }}
+            """
+        assertEquals("Le Concert du soir · Vondracek joue Dvorak", parseLiveMeta(concert, 150)?.show)
+    }
+
+    @Test
+    fun aSongAloneHasNoShowAndItsShopPageIsNotAReplay() {
+        val fip =
+            """
+            {"steps":{"s":{"start":100,"end":200,"depth":3,"embedType":"song","title":"Dwa zerduszka","authors":"Joanna Kulig",
+              "path":"https://music.apple.com/fr/album/x","visual":"https://www.radiofrance.fr/s3/x/400x400.jpg"}}}
+            """
+        assertEquals(
+            NowOnAir("Dwa zerduszka", "Joanna Kulig", null, null, listOf("https://www.radiofrance.fr/s3/x/400x400.jpg")),
+            parseLiveMeta(fip, 150),
+        )
+        val mouv =
+            """
+            {"steps":{
+              "p":{"start":100,"end":200,"depth":1,"title":"La Playlist"},
+              "s":{"start":120,"end":150,"depth":3,"embedType":"song","title":"Carre","authors":"Norsacce","path":"https://music.apple.com/y"}
+            }}
+            """
+        assertEquals(NowOnAir("Carre", "Norsacce"), parseLiveMeta(mouv, 130))
+        assertEquals(NowOnAir(show = "La Playlist"), parseLiveMeta(mouv, 160))
+    }
+
+    @Test
     fun onlyTheMainStationsOfRadioFranceAreKnown() {
         assertEquals(7, radioFranceNumber("https://icecast.radiofrance.fr/fip-midfi.mp3?id=radiofrance"))
         assertEquals(1, radioFranceNumber("https://direct.radiofrance.fr/live/franceinter-lofi.mp3"))

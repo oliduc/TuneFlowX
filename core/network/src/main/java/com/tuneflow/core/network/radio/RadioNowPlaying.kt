@@ -86,23 +86,30 @@ internal fun parseLiveMeta(
         } catch (_: JsonParseException) {
             emptyList()
         }
-    val top = current.firstOrNull() ?: return null
-    val song = current.lastOrNull { it.text("embedType") == "song" }
+    if (current.isEmpty()) return null
+    val song = current.lastOrNull { it.isSong() }
+    val shows = current.filterNot { it.isSong() }
+    // The deepest step that names its show ("Les informés de franceinfo" under "Le 19h30/20h30"),
+    // and the deepest one that has a page: the one of the episode when there is one.
+    val named = shows.lastOrNull { it.text("titleConcept") != null }
+    val page = shows.lastOrNull { it.replayUrl() != null }?.replayUrl()
+    val images = current.asReversed().mapNotNull { it.picture() }.distinct()
     return if (song != null) {
         NowOnAir(
             song = song.text("title"),
             artist = song.text("authors"),
-            show = top.takeIf { it !== song }?.text("titleConcept"),
-            replayUrl = top.replayUrl(),
-            images = current.asReversed().mapNotNull { it.picture() }.distinct(),
+            show = named?.text("titleConcept"),
+            replayUrl = page,
+            images = images,
         )
     } else {
-        val deepest = current.last()
+        val deepest = named ?: shows.last()
         val show = listOfNotNull(deepest.text("titleConcept"), deepest.text("title")).distinct().joinToString(" · ")
-        NowOnAir(show = show, replayUrl = top.replayUrl(), images = current.asReversed().mapNotNull { it.picture() }.distinct())
-            .takeIf { show.isNotEmpty() }
+        NowOnAir(show = show, replayUrl = page, images = images).takeIf { show.isNotEmpty() }
     }
 }
+
+private fun JsonObject.isSong(): Boolean = text("embedType") == "song"
 
 /** The picture of the step: Radio France gives its identifier, which its image service turns into a picture. */
 private fun JsonObject.picture(): String? {
@@ -117,7 +124,9 @@ private fun JsonObject.picture(): String? {
 private val PICTURE_ID = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
 /** The page of the step on the site of Radio France, when it has one. */
-private fun JsonObject.replayUrl(): String? = text("path")?.trim('/')?.let { "https://www.radiofrance.fr/$it" }
+private fun JsonObject.replayUrl(): String? =
+    // A song's path is the page of a music shop, not a show.
+    text("path")?.takeIf { !isSong() && "://" !in it }?.trim('/')?.let { "https://www.radiofrance.fr/$it" }
 
 private fun JsonElement.primitiveText(): String? = takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf(String::isNotEmpty)
 
