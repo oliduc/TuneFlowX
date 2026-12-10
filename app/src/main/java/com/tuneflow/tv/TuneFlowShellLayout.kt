@@ -876,6 +876,10 @@ private fun PlaybackScreensaverOverlay(
     premiumFeaturesEnabled: Boolean,
     currentTimeText: String,
 ) {
+    playbackQueue.currentItem?.takeIf { it.isLive }?.let {
+        RadioAmbientOverlay(station = it, currentTimeText = currentTimeText)
+        return
+    }
     if (premiumFeaturesEnabled) {
         CinematicPlaybackScreensaverOverlay(
             playbackQueue = playbackQueue,

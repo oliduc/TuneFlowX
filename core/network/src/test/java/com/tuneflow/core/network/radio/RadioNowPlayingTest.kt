@@ -23,6 +23,20 @@ class RadioNowPlayingTest {
     }
 
     @Test
+    fun picturesComeFromTheSongThenTheShowAndOnlyWhenTheyAreAddresses() {
+        val pictures =
+            """
+            {"steps":{
+              "a":{"start":100,"end":200,"depth":1,"title":"The show","visual":"https://example.org/show.jpg"},
+              "b":{"start":120,"end":150,"depth":2,"embedType":"song","title":"Song","authors":"Artist","visual":"https://example.org/song.jpg"},
+              "c":{"start":120,"end":150,"depth":3,"visual":"a-code-not-an-address"}
+            }}
+            """
+        assertEquals(listOf("https://example.org/song.jpg", "https://example.org/show.jpg"), parseLiveMeta(pictures, 130)?.images)
+        assertEquals(listOf("https://example.org/show.jpg"), parseLiveMeta(pictures, 170)?.images)
+    }
+
+    @Test
     fun onlyTheMainStationsOfRadioFranceAreKnown() {
         assertEquals(7, radioFranceNumber("https://icecast.radiofrance.fr/fip-midfi.mp3?id=radiofrance"))
         assertEquals(1, radioFranceNumber("https://direct.radiofrance.fr/live/franceinter-lofi.mp3"))

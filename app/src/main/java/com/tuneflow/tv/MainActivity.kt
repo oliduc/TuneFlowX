@@ -514,7 +514,11 @@ class MainActivity : ComponentActivity() {
 
     private fun handleKeyDown(event: KeyEvent): Boolean {
         val state = screensaver.state.value
-        return when (val action = resolveScreensaverKeyAction(state.active, event.keyCode)) {
+        return when (val action = resolveScreensaverKeyAction(
+                state.active,
+                event.keyCode,
+                radio = playerManager.queue.value.currentItem?.isLive == true,
+            )) {
             ScreensaverKeyAction.RecordAndDispatch -> dispatchVideoMediaKeyOrSystem(event)
             ScreensaverKeyAction.DispatchMedia -> dispatchFullScreenMediaKey(event)
             else -> {
@@ -850,10 +854,10 @@ private fun rememberPlaybackScreensaverState(
     )
     val state by controller.state.collectAsStateWithLifecycle()
     // Once shown, the view stays during a pause so that playback can be resumed from it.
-    // A radio keeps its own player on screen.
+    // A radio gets its own ambient view, with the station and what is on the air.
     val playbackEligible =
         !videoVisible &&
-            playbackState.queue.currentItem?.isLive == false &&
+            playbackState.queue.currentItem != null &&
             (playbackState.isPlaying || state.active)
 
     LaunchedEffect(userActivityEvents) {
@@ -1142,7 +1146,7 @@ private fun TuneFlowShell(
 
     var comfortOpen by remember { mutableStateOf(false) }
     val showFullScreen = {
-        if (playbackState.queue.currentItem?.isLive == false && !videoState.hasVisiblePlayer) screensaver.show()
+        if (playbackState.queue.currentItem != null && !videoState.hasVisiblePlayer) screensaver.show()
     }
     val fullScreenControls =
         FullScreenControlsState(

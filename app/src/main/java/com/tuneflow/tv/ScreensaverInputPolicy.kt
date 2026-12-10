@@ -34,10 +34,13 @@ internal enum class MediaPlaybackAction {
 internal fun resolveScreensaverKeyAction(
     screensaverActive: Boolean,
     keyCode: Int,
+    radio: Boolean = false,
 ): ScreensaverKeyAction =
     when {
         !screensaverActive -> ScreensaverKeyAction.RecordAndDispatch
         isMediaKey(keyCode) -> ScreensaverKeyAction.DispatchMedia
+        // A radio has no buttons on screen: any key brings the application back.
+        radio -> ScreensaverKeyAction.CloseAndConsume
         else -> resolveFullScreenKeyAction(keyCode)
     }
 

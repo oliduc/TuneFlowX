@@ -18,6 +18,8 @@ data class NowOnAir(
     val show: String? = null,
     /** The page of the show on the site of the station, to listen to it again. */
     val replayUrl: String? = null,
+    /** Pictures of what is on the air, the song first, then the show. */
+    val images: List<String> = emptyList(),
 )
 
 /** What the stream itself announces, usually "Artist - Title". */
@@ -92,13 +94,18 @@ internal fun parseLiveMeta(
             artist = song.text("authors"),
             show = top.takeIf { it !== song }?.text("titleConcept"),
             replayUrl = top.replayUrl(),
+            images = current.asReversed().mapNotNull { it.picture() }.distinct(),
         )
     } else {
         val deepest = current.last()
         val show = listOfNotNull(deepest.text("titleConcept"), deepest.text("title")).distinct().joinToString(" · ")
-        NowOnAir(show = show, replayUrl = top.replayUrl()).takeIf { show.isNotEmpty() }
+        NowOnAir(show = show, replayUrl = top.replayUrl(), images = current.asReversed().mapNotNull { it.picture() }.distinct())
+            .takeIf { show.isNotEmpty() }
     }
 }
+
+/** The picture of the step, when it is an address. */
+private fun JsonObject.picture(): String? = text("visual")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
 
 /** The page of the step on the site of Radio France, when it has one. */
 private fun JsonObject.replayUrl(): String? = text("path")?.trim('/')?.let { "https://www.radiofrance.fr/$it" }
