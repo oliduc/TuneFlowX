@@ -57,7 +57,6 @@ import kotlin.math.sin
 private const val PICTURE_PERIOD_MS = 12_000L
 private const val ZOOM_PERIOD_MS = 40_000
 private const val DRIFT_PERIOD_MS = 45_000
-private const val PROGRAMME_REFRESH_MS = 20_000L
 private const val CLOCK_REFRESH_MS = 30_000L
 private const val BLURRED_PICTURE_PX = 96
 
