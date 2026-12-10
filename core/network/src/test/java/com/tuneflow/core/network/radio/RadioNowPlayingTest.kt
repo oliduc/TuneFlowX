@@ -27,13 +27,14 @@ class RadioNowPlayingTest {
         val pictures =
             """
             {"steps":{
-              "a":{"start":100,"end":200,"depth":1,"title":"The show","visual":"https://example.org/show.jpg"},
+              "a":{"start":100,"end":200,"depth":1,"title":"The show","visual":"a248cb1c-c305-4f4f-8b15-0b09f7075f69"},
               "b":{"start":120,"end":150,"depth":2,"embedType":"song","title":"Song","authors":"Artist","visual":"https://example.org/song.jpg"},
               "c":{"start":120,"end":150,"depth":3,"visual":"a-code-not-an-address"}
             }}
             """
-        assertEquals(listOf("https://example.org/song.jpg", "https://example.org/show.jpg"), parseLiveMeta(pictures, 130)?.images)
-        assertEquals(listOf("https://example.org/show.jpg"), parseLiveMeta(pictures, 170)?.images)
+        val show = "https://www.radiofrance.fr/pikapi/images/a248cb1c-c305-4f4f-8b15-0b09f7075f69/800x800"
+        assertEquals(listOf("https://example.org/song.jpg", show), parseLiveMeta(pictures, 130)?.images)
+        assertEquals(listOf(show), parseLiveMeta(pictures, 170)?.images)
     }
 
     @Test

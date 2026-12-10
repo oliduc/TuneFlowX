@@ -104,8 +104,17 @@ internal fun parseLiveMeta(
     }
 }
 
-/** The picture of the step, when it is an address. */
-private fun JsonObject.picture(): String? = text("visual")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+/** The picture of the step: Radio France gives its identifier, which its image service turns into a picture. */
+private fun JsonObject.picture(): String? {
+    val visual = text("visual")?.trim().orEmpty()
+    return when {
+        visual.startsWith("https://") -> visual
+        PICTURE_ID.matches(visual) -> "https://www.radiofrance.fr/pikapi/images/$visual/800x800"
+        else -> null
+    }
+}
+
+private val PICTURE_ID = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
 /** The page of the step on the site of Radio France, when it has one. */
 private fun JsonObject.replayUrl(): String? = text("path")?.trim('/')?.let { "https://www.radiofrance.fr/$it" }
