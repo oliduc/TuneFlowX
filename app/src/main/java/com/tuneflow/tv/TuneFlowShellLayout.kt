@@ -1028,7 +1028,7 @@ private fun RailArtworkViewport(
     ) {
         if (!videoVisible) {
             TuneFlowArtwork(
-                model = currentItem?.artUrl,
+                model = rememberItemPicture(currentItem),
                 contentDescription = null,
                 width = 128.dp,
                 height = 92.dp,

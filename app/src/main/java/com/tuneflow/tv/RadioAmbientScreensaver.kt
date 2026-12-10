@@ -41,10 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.TuneFlowArtwork
@@ -52,11 +48,8 @@ import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.radio.NowOnAir
-import com.tuneflow.core.network.radio.nowOnAirFromStreamTitle
-import com.tuneflow.core.network.radio.radioFranceNumber
 import com.tuneflow.core.player.QueueItem
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -77,23 +70,7 @@ internal fun RadioAmbientOverlay(
     station: QueueItem,
     currentTimeText: String,
 ) {
-    val comfort = LocalRadio.current?.comfort
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val published by
-        produceState<NowOnAir?>(null, station.streamUrl, comfort, lifecycle) {
-            value = null
-            val number = radioFranceNumber(station.streamUrl)
-            if (comfort == null || number == null) return@produceState
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                while (true) {
-                    value = comfort.programme(number)
-                    delay(PROGRAMME_REFRESH_MS)
-                }
-            }
-        }
-    val announcedFlow = remember(comfort) { comfort?.streamTitle ?: MutableStateFlow<String?>(null) }
-    val announced by announcedFlow.collectAsStateWithLifecycle()
-    val onAir = published ?: announced?.let(::nowOnAirFromStreamTitle)
+    val onAir = rememberRadioOnAir(station.streamUrl)
 
     val photos = onAir?.images.orEmpty()
     val covers = (listOfNotNull(station.artUrl) + photos).distinct()

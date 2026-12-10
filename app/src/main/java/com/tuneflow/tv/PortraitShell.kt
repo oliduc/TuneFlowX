@@ -170,7 +170,7 @@ private fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TuneFlowArtwork(
-                    model = item.artUrl,
+                    model = rememberItemPicture(item),
                     contentDescription = null,
                     width = 58.dp,
                     height = 58.dp,

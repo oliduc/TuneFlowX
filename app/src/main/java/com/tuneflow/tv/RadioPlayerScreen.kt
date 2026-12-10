@@ -89,9 +89,10 @@ internal fun RadioPlayerScreen(
         if (autoFocusTransport) onAutoFocusConsumed()
     }
 
+    val onAir = rememberRadioOnAir(item.streamUrl)
     val logo: @Composable () -> Unit = {
         val side = compactOr(200.dp, 280.dp)
-        RadioLogo(station.name, station.logoUrl, side)
+        RadioLogo(station.name, radioPicture(onAir, station.logoUrl), side)
     }
     val details: @Composable () -> Unit = {
         Column(
@@ -109,7 +110,7 @@ internal fun RadioPlayerScreen(
             if (station.description.isNotBlank()) {
                 Text(station.description, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            radio.comfort?.let { RadioOnAir(it, item.streamUrl) }
+            RadioOnAir(onAir)
             Text(tr(radioStatusText(state)), color = MaterialTheme.colorScheme.primary)
             RadioTransport(viewModel, state, playFocus)
             RadioButtonLabel(

@@ -27,6 +27,7 @@ import com.tuneflow.core.network.radio.nowOnAirFromStreamTitle
 import com.tuneflow.core.network.radio.radioFranceNumber
 import com.tuneflow.core.player.PlaybackQueue
 import com.tuneflow.core.player.PlaybackStatus
+import com.tuneflow.core.player.QueueItem
 import com.tuneflow.core.player.TvPlayerManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -97,13 +98,10 @@ internal fun sleepCountdown(remainingMs: Long): String {
     return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 }
 
-/** The song or the show on the air, with links to find the song again on a phone. */
-@OptIn(ExperimentalLayoutApi::class)
+/** What the radio playing [streamUrl] has on the air: its programme when it publishes one, else what the stream announces. */
 @Composable
-internal fun RadioOnAir(
-    comfort: RadioComfort,
-    streamUrl: String,
-) {
+internal fun rememberRadioOnAir(streamUrl: String): NowOnAir? {
+    val comfort = LocalRadio.current?.comfort ?: return null
     val announced by comfort.streamTitle.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val published by
@@ -118,7 +116,27 @@ internal fun RadioOnAir(
                 }
             }
         }
-    val onAir = published ?: announced?.let(::nowOnAirFromStreamTitle) ?: return
+    return published ?: announced?.let(::nowOnAirFromStreamTitle)
+}
+
+/** The picture of what is on the air (the song, else the show), or the logo of the station. */
+internal fun radioPicture(
+    onAir: NowOnAir?,
+    logoUrl: String?,
+): String? = onAir?.images?.firstOrNull() ?: logoUrl
+
+/** The picture to show for [item]: for a radio, what it has on the air; otherwise its own cover. */
+@Composable
+internal fun rememberItemPicture(item: QueueItem?): String? {
+    val onAir = if (item?.isLive == true) rememberRadioOnAir(item.streamUrl) else null
+    return if (item?.isLive == true) radioPicture(onAir, item.artUrl) else item?.artUrl
+}
+
+/** The song or the show on the air, with links to find the song again on a phone. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RadioOnAir(current: NowOnAir?) {
+    val onAir = current ?: return
     val song = onAir.song?.let { title -> listOfNotNull(title, onAir.artist).joinToString(" — ") }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs)) {
