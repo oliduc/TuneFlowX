@@ -204,7 +204,6 @@ internal fun ShellContent(
                 LibraryPage(selected = LibraryTab.Artists, onSelect = onOpenLibrary) {
                     ArtistsLibraryScreen(
                         viewModel = homeCategoryViewModel,
-                        onPlayTracks = onPlayTracks,
                         onShuffleTracks = onShuffleTracks,
                         onOpenArtist = onOpenArtist,
                     )

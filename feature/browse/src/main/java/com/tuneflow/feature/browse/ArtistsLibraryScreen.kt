@@ -26,7 +26,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,17 +50,15 @@ import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.ArtistSummary
 import com.tuneflow.core.network.TrackSummary
-import kotlinx.coroutines.launch
 
 /**
  * The artists of the library, each with a picture and the number of its albums.
- * Choosing an artist plays all of their songs; the round button on the picture shuffles them.
- * Sorted by number of albums, choosing an artist opens their page, to pick an album or shuffle.
+ * Choosing an artist opens their page, to pick an album or shuffle; the round button on the
+ * picture shuffles all of their songs at once.
  */
 @Composable
 fun ArtistsLibraryScreen(
     viewModel: HomeCategoryViewModel,
-    onPlayTracks: (List<TrackSummary>, Int) -> Unit,
     onShuffleTracks: (List<TrackSummary>) -> Unit,
     onOpenArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -72,15 +69,18 @@ fun ArtistsLibraryScreen(
     val artists = if (state.category == HomeCategoryKind.Artists) state.artists else emptyList()
     val sorted = remember(artists, sort) { sortArtists(artists, sort) }
     val gridState = rememberLazyGridState()
-    val scope = rememberCoroutineScope()
-    val opensPage = sort == ArtistSort.AlbumsDescending || sort == ArtistSort.AlbumsAscending
+    // The list goes back to the top once it is sorted: moving before would follow the old first artist.
+    var shownSort by rememberSaveable { mutableStateOf(sort) }
+    LaunchedEffect(sort) {
+        if (shownSort != sort) {
+            shownSort = sort
+            gridState.scrollToItem(0)
+        }
+    }
     when {
         artists.isNotEmpty() ->
             Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
-                ArtistSortRow(sort) {
-                    sort = it
-                    scope.launch { gridState.scrollToItem(0) }
-                }
+                ArtistSortRow(sort) { sort = it }
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Adaptive(minSize = artistsTileSize()),
@@ -102,12 +102,7 @@ fun ArtistsLibraryScreen(
                             isCollecting = state.collectingArtistId == artist.id,
                             failed = state.failedArtistId == artist.id,
                             busy = state.collectingArtistId != null,
-                            onPlay =
-                                if (opensPage) {
-                                    { onOpenArtist(artist.id) }
-                                } else {
-                                    { viewModel.collectArtistTracks(artist.id) { onPlayTracks(it, 0) } }
-                                },
+                            onPlay = { onOpenArtist(artist.id) },
                             onShuffle = { viewModel.collectArtistTracks(artist.id, onShuffleTracks) },
                         )
                     }
