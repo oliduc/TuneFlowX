@@ -282,7 +282,7 @@ internal fun AppSettingsDialog(
                     ) {
                         TuneFlowActionSurface(
                             onClick = onCancelTheme,
-                            shape = TuneFlowShapes.button,
+                            shape = CircleShape,
                             contentPadding = TuneFlowButtonPadding.standard,
                             modifier =
                                 Modifier
@@ -303,7 +303,7 @@ internal fun AppSettingsDialog(
                         TuneFlowActionSurface(
                             onClick = { onSaveTheme(selectedThemeId) },
                             accent = true,
-                            shape = TuneFlowShapes.button,
+                            shape = CircleShape,
                             contentPadding = TuneFlowButtonPadding.standard,
                             modifier =
                                 Modifier

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -116,7 +117,13 @@ internal fun RadioButtonLabel(
     selected: Boolean = false,
     maxLines: Int = 1,
 ) {
-    TuneFlowActionSurface(onClick = onClick, modifier = modifier, accent = accent, selected = selected) {
+    TuneFlowActionSurface(
+        onClick = onClick,
+        modifier = modifier,
+        accent = accent,
+        selected = selected,
+        shape = CircleShape,
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.titleSmall,

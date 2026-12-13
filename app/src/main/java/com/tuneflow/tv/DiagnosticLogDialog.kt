@@ -16,10 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -120,30 +121,30 @@ internal fun DiagnosticLogDialog(
                             },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs)) {
-                    OutlinedButton(
-                        modifier = Modifier.focusRing(TuneFlowShapes.row),
+                    FilledTonalButton(
+                        modifier = Modifier.focusRing(CircleShape),
                         onClick = {
                             onCopy()
                             copied = true
                         },
-                        shape = TuneFlowShapes.row,
+                        shape = CircleShape,
                     ) {
                         Text(if (copied) tr("Copied") else tr("Copy"))
                     }
-                    OutlinedButton(
-                        modifier = Modifier.focusRing(TuneFlowShapes.row),
+                    FilledTonalButton(
+                        modifier = Modifier.focusRing(CircleShape),
                         onClick = onShare,
-                        shape = TuneFlowShapes.row,
+                        shape = CircleShape,
                     ) { Text(tr("Share")) }
-                    OutlinedButton(
-                        modifier = Modifier.focusRing(TuneFlowShapes.row),
+                    FilledTonalButton(
+                        modifier = Modifier.focusRing(CircleShape),
                         onClick = onClear,
-                        shape = TuneFlowShapes.row,
+                        shape = CircleShape,
                     ) { Text(tr("Clear")) }
                     Button(
                         onClick = onDismiss,
-                        shape = TuneFlowShapes.row,
-                        modifier = Modifier.focusRing(TuneFlowShapes.row).focusRequester(closeFocusRequester),
+                        shape = CircleShape,
+                        modifier = Modifier.focusRing(CircleShape).focusRequester(closeFocusRequester),
                     ) {
                         Text(tr("Close"))
                     }

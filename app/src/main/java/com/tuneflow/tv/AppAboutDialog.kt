@@ -17,15 +17,16 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -140,17 +141,17 @@ internal fun AppAboutDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s, Alignment.End),
                         ) {
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = { showLogoutConfirmation = false },
-                                shape = TuneFlowShapes.row,
-                                modifier = Modifier.fingerTarget().focusRing(TuneFlowShapes.row).focusRequester(cancelLogoutFocusRequester),
+                                shape = CircleShape,
+                                modifier = Modifier.fingerTarget().focusRing(CircleShape).focusRequester(cancelLogoutFocusRequester),
                             ) {
                                 Text(tr("Cancel"))
                             }
                             Button(
                                 onClick = onLogout,
-                                modifier = Modifier.fingerTarget().focusRing(TuneFlowShapes.row),
-                                shape = TuneFlowShapes.row,
+                                modifier = Modifier.fingerTarget().focusRing(CircleShape),
+                                shape = CircleShape,
                                 colors =
                                     ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.error,
@@ -193,18 +194,18 @@ internal fun AppAboutDialog(
                             horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
                             verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
                         ) {
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = { showLogoutConfirmation = true },
-                                modifier = Modifier.fingerTarget().focusRing(TuneFlowShapes.row),
-                                shape = TuneFlowShapes.row,
+                                modifier = Modifier.fingerTarget().focusRing(CircleShape),
+                                shape = CircleShape,
                             ) {
                                 Text(tr("Log Out"))
                             }
                             if (onOpenSettings != null) {
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = onOpenSettings,
-                                    modifier = Modifier.fingerTarget().focusRing(TuneFlowShapes.row),
-                                    shape = TuneFlowShapes.row,
+                                    modifier = Modifier.fingerTarget().focusRing(CircleShape),
+                                    shape = CircleShape,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Settings,
@@ -216,11 +217,11 @@ internal fun AppAboutDialog(
                                 }
                             }
                             Spacer(Modifier.weight(1f))
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = onDismiss,
-                                shape = TuneFlowShapes.row,
+                                shape = CircleShape,
                                 modifier =
-                                    Modifier.fingerTarget().focusRing(TuneFlowShapes.row).then(
+                                    Modifier.fingerTarget().focusRing(CircleShape).then(
                                         if (checking) Modifier.focusRequester(primaryFocusRequester) else Modifier,
                                     ),
                             ) {
@@ -229,9 +230,9 @@ internal fun AppAboutDialog(
                             Button(
                                 onClick = onCheckForUpdates,
                                 enabled = !checking,
-                                shape = TuneFlowShapes.row,
+                                shape = CircleShape,
                                 modifier =
-                                    Modifier.fingerTarget().focusRing(TuneFlowShapes.row).then(
+                                    Modifier.fingerTarget().focusRing(CircleShape).then(
                                         if (checking) Modifier else Modifier.focusRequester(primaryFocusRequester),
                                     ),
                             ) {
