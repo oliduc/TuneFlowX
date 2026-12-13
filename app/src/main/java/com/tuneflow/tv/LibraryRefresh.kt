@@ -3,6 +3,7 @@ package com.tuneflow.tv
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +23,6 @@ import coil.annotation.ExperimentalCoilApi
 import coil.imageLoader
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowButtonPadding
-import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.tr
 import com.tuneflow.feature.browse.BrowseRepository
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +64,7 @@ internal fun RefreshLibrarySection(
             requested = true
             onRefresh()
         },
-        shape = TuneFlowShapes.row,
+        shape = CircleShape,
         contentPadding = TuneFlowButtonPadding.standard,
         onFocusedChange = { if (it) onFocus() },
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { role = Role.Button },

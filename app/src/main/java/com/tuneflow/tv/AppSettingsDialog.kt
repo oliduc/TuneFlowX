@@ -260,7 +260,7 @@ internal fun AppSettingsDialog(
                     if (onOpenLog != null) {
                         TuneFlowActionSurface(
                             onClick = onOpenLog,
-                            shape = TuneFlowShapes.row,
+                            shape = CircleShape,
                             contentPadding = TuneFlowButtonPadding.standard,
                             onFocusedChange = { if (it) onPreviewTheme(selectedThemeId) },
                             modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Button },
@@ -356,7 +356,7 @@ private fun AppearanceSection(
             TuneFlowActionSurface(
                 onClick = { onSelect(mode) },
                 selected = isSelected,
-                shape = TuneFlowShapes.row,
+                shape = CircleShape,
                 contentPadding = TuneFlowButtonPadding.standard,
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
@@ -390,7 +390,7 @@ private fun LanguageSection(onFocus: () -> Unit) {
             TuneFlowActionSurface(
                 onClick = { LanguageStore.select(context, language) },
                 selected = isSelected,
-                shape = TuneFlowShapes.row,
+                shape = CircleShape,
                 contentPadding = TuneFlowButtonPadding.standard,
                 onFocusedChange = { if (it) onFocus() },
                 modifier =

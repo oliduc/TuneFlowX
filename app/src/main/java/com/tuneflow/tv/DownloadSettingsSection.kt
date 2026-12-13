@@ -3,6 +3,7 @@ package com.tuneflow.tv
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowButtonPadding
-import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.COMPRESSED_DOWNLOAD_KBPS
@@ -86,7 +86,7 @@ private fun PlaybackCacheRow() {
             PlaybackCache.clear(context)
             used = PlaybackCache.usedBytes(context)
         },
-        shape = TuneFlowShapes.row,
+        shape = CircleShape,
         contentPadding = TuneFlowButtonPadding.compact,
         modifier = Modifier.semantics { role = Role.Button },
     ) {
@@ -126,7 +126,7 @@ private fun ChoiceRow(
             TuneFlowActionSurface(
                 onClick = { if (!isSelected) onSelect(value) },
                 selected = isSelected,
-                shape = TuneFlowShapes.row,
+                shape = CircleShape,
                 contentPadding = TuneFlowButtonPadding.compact,
                 onFocusedChange = { if (it) onFocus() },
                 modifier =
