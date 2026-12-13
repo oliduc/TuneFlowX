@@ -862,6 +862,7 @@ private const val CROSSFADE_STEP_MS = 100L
 private const val CROSSFADE_MAX_SHARE = 3
 private const val CROSSFADE_MIN_REMAINING_MS = 1_000L
 
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 internal fun QueueItem.toMediaItem(): MediaItem {
     val builder =
         MediaItem.Builder()
