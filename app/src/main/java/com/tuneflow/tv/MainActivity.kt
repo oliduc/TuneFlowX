@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -101,8 +102,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -1019,6 +1022,21 @@ private fun TuneFlowShell(
         libraryTabStore.save(shellState.libraryTab)
     }
 
+    // At launch, land on "Now playing" when a song was left in the queue: it is back there, paused,
+    // and one press on Play carries on. Done once, so that going back to Home later is not undone.
+    var startupHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (startupHandled) return@LaunchedEffect
+        val restored =
+            withTimeoutOrNull(STARTUP_RESTORE_WAIT_MS) {
+                snapshotFlow { playbackState.queue.currentItem }.first { it != null }
+            }
+        startupHandled = true
+        if (restored != null && !restored.isLive && shellState.backStack.size == 1) {
+            shellState = shellState.openNowPlaying()
+        }
+    }
+
     LaunchedEffect(shellState.showNowPlaying, videoViewModel) {
         videoViewModel.setNowPlayingVisible(shellState.showNowPlaying)
     }
@@ -1245,6 +1263,9 @@ private fun TuneFlowShell(
         }
     }
 }
+
+/** How long the start waits for the saved queue to come back before staying on Home. */
+private const val STARTUP_RESTORE_WAIT_MS = 4_000L
 
 private const val FAVORITE_ERROR_DURATION_MS = 4_000L
 
