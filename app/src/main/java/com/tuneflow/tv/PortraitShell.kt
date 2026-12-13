@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,12 +41,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.tuneflow.core.design.TuneFlowActionSurface
 import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
+import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.player.PlaybackQueue
 import kotlin.math.roundToInt
@@ -148,8 +152,8 @@ private fun MiniPlayer(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(TuneFlowShapes.card)
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .clip(TuneFlowShapes.surface)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(TuneFlowSpacing.xs),
@@ -240,8 +244,9 @@ private fun MiniPlayerButton(
 ) {
     TuneFlowActionSurface(
         onClick = onClick,
-        modifier = Modifier.size(58.dp).semantics { contentDescription = label },
+        modifier = Modifier.size(52.dp).semantics { contentDescription = label },
         accent = accent,
+        shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
     ) {
         Icon(
@@ -253,47 +258,52 @@ private fun MiniPlayerButton(
     }
 }
 
+/** The menu at the bottom: Material 3 navigation bar, an icon above each name. */
 @Composable
 private fun BottomMenu(
     currentSection: NavSection,
     showNowPlaying: Boolean,
     onSectionSelected: (NavSection) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = TuneFlowSpacing.xxs),
-        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
+    NavigationBar(
+        modifier = Modifier.fillMaxWidth().clip(TuneFlowShapes.card),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         NavSection.entries.forEach { section ->
             val label = tr(section.title)
             val isSelected = section == currentSection && !showNowPlaying
-            TuneFlowActionSurface(
+            NavigationBarItem(
+                selected = isSelected,
                 onClick = { onSectionSelected(section) },
+                icon = {
+                    Icon(
+                        imageVector = section.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+                label = { Text(text = label, maxLines = 1) },
+                alwaysShowLabel = true,
                 modifier =
                     Modifier
-                        .weight(if (section == NavSection.Library) 1.3f else 1f)
-                        .height(60.dp)
+                        .focusRing(TuneFlowShapes.row)
                         .semantics {
                             role = Role.Tab
                             selected = isSelected
                             contentDescription =
                                 tr("{0} navigation tab. ", label) + if (isSelected) tr("Selected.") else ""
                         },
-                selected = isSelected,
-                shape = TuneFlowShapes.row,
-                contentPadding = PaddingValues(horizontal = 2.dp),
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                    color =
-                        if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    maxLines = 1,
-                )
-            }
+            )
         }
     }
 }
+
+private val NavSection.icon: ImageVector
+    get() =
+        when (this) {
+            NavSection.Home -> TuneFlowIcons.Home
+            NavSection.Library -> TuneFlowIcons.LibraryMusic
+            NavSection.Search -> TuneFlowIcons.Search
+            NavSection.Radio -> TuneFlowIcons.Radio
+        }

@@ -55,6 +55,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -80,6 +81,7 @@ import com.tuneflow.core.design.LocalPortraitScreen
 import com.tuneflow.core.design.LocalTuneFlowMotion
 import com.tuneflow.core.design.Translations
 import com.tuneflow.core.design.TuneFlowActionSurface
+import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.focusOutline
 import com.tuneflow.core.design.tr
@@ -989,6 +991,7 @@ fun VideoControlIconButton(
     requestFocusId: Long = 0L,
     requestFocus: Boolean = false,
     onRequestedFocusApplied: () -> Unit = {},
+    shape: Shape = TuneFlowShapes.button,
 ) {
     val requester = remember { FocusRequester() }
     val requestsOwnFocus = requestFocusId > 0L || requestFocus
@@ -1004,6 +1007,7 @@ fun VideoControlIconButton(
         onClick = onClick,
         accent = accent,
         enabled = enabled,
+        shape = shape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
         modifier =
             modifier

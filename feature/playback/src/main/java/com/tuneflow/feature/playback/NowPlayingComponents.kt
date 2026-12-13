@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import com.tuneflow.core.design.LocalCompactScreen
@@ -817,6 +820,12 @@ internal fun PlaybackProgress(
     }
 }
 
+private fun skipButtonSize(compact: Boolean): Dp = if (compact) 44.dp else 52.dp
+
+private fun playButtonSize(compact: Boolean): DpSize = if (compact) DpSize(72.dp, 56.dp) else DpSize(84.dp, 64.dp)
+
+private fun playButtonRadius(compact: Boolean): Dp = if (compact) 22.dp else 26.dp
+
 @Composable
 internal fun TransportControls(
     isPlaying: Boolean,
@@ -840,6 +849,8 @@ internal fun TransportControls(
             iconResId = if (videoActive) VideoR.drawable.smarttube_ic_rewind else VideoR.drawable.smarttube_ic_skip_previous,
             contentDescription = if (videoActive) tr("Rewind 10 seconds") else tr("Previous track"),
             onClick = onPrevious,
+            modifier = Modifier.size(skipButtonSize(compact)),
+            shape = CircleShape,
         )
         VideoControlIconButton(
             iconResId = if (isPlaying) VideoR.drawable.smarttube_ic_pause else VideoR.drawable.smarttube_ic_play,
@@ -847,7 +858,8 @@ internal fun TransportControls(
             stateDescription = if (isPlaying) tr("Playing") else tr("Paused"),
             onClick = onTogglePlayPause,
             accent = true,
-            modifier = Modifier.size(width = 64.dp, height = 50.dp),
+            modifier = Modifier.size(playButtonSize(compact)),
+            shape = RoundedCornerShape(playButtonRadius(compact)),
             requestFocus = autoFocusTransport,
             onRequestedFocusApplied = onAutoFocusConsumed,
         )
@@ -855,6 +867,8 @@ internal fun TransportControls(
             iconResId = if (videoActive) VideoR.drawable.smarttube_ic_fast_forward else VideoR.drawable.smarttube_ic_skip_next,
             contentDescription = if (videoActive) tr("Fast-forward 10 seconds") else tr("Next track"),
             onClick = onNext,
+            modifier = Modifier.size(skipButtonSize(compact)),
+            shape = CircleShape,
         )
         if (videoActive) {
             VideoControlIconButton(
