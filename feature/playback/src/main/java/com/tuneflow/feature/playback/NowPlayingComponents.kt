@@ -807,7 +807,10 @@ internal fun PlaybackProgress(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(8.dp),
+                    .height(6.dp)
+                    .clip(CircleShape),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
