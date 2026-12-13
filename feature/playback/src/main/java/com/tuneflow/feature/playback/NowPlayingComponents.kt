@@ -35,9 +35,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,6 +91,7 @@ import com.tuneflow.feature.video.VideoControlIconButton
 import com.tuneflow.feature.video.VideoErrorCard
 import com.tuneflow.feature.video.VideoUiState
 import com.tuneflow.feature.video.hasVisiblePlayer
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import com.tuneflow.feature.video.R as VideoR
 
@@ -154,6 +157,7 @@ internal fun NowPlayingPrimaryColumn(
     onVideoViewportBoundsChanged: (IntRect?) -> Unit,
     onCyclePlaybackMode: () -> Unit,
     onRetry: () -> Unit,
+    onSeek: (Long) -> Unit,
     onPrevious: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onNext: () -> Unit,
@@ -236,6 +240,7 @@ internal fun NowPlayingPrimaryColumn(
         PlaybackProgress(
             positionMs = (videoState as? VideoUiState.Playing)?.positionMs ?: state.positionMs,
             durationMs = (videoState as? VideoUiState.Playing)?.durationMs ?: state.durationMs,
+            onSeek = onSeek,
         )
         TransportControls(
             isPlaying = (videoState as? VideoUiState.Playing)?.isPlaying ?: state.isPlaying,
@@ -809,40 +814,65 @@ private fun LyricsToggleButton(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 internal fun PlaybackProgress(
     positionMs: Long,
     durationMs: Long,
+    onSeek: (Long) -> Unit,
 ) {
     val progress =
         if (durationMs > 0) {
-            positionMs.toFloat() / durationMs.toFloat()
+            (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
         } else {
             0f
         }
+    // The thumb follows the finger, then stays where it was dropped until the player has caught up.
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    var settling by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(progress) {
+        if (settling?.let { kotlin.math.abs(progress - it) < SEEK_SETTLED_DISTANCE } == true) settling = null
+    }
+    LaunchedEffect(settling) {
+        if (settling != null) {
+            delay(SEEK_SETTLE_TIMEOUT_MS)
+            settling = null
+        }
+    }
+    val shown = dragged ?: settling ?: progress
+    val shownPositionMs = if (dragged != null) (shown * durationMs).toLong() else positionMs
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
         modifier =
             Modifier.semantics {
                 stateDescription = tr("{0} of {1}", formatTime(positionMs), formatTime(durationMs))
             },
     ) {
-        LinearProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(CircleShape),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        Slider(
+            value = shown,
+            onValueChange = { dragged = it },
+            onValueChangeFinished = {
+                dragged?.let { target ->
+                    settling = target
+                    onSeek((target * durationMs).toLong())
+                }
+                dragged = null
+            },
+            enabled = durationMs > 0,
+            modifier = Modifier.fillMaxWidth(),
+            colors =
+                SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = formatTime(positionMs),
+                text = formatTime(shownPositionMs),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -854,6 +884,9 @@ internal fun PlaybackProgress(
         }
     }
 }
+
+private const val SEEK_SETTLED_DISTANCE = 0.02f
+private const val SEEK_SETTLE_TIMEOUT_MS = 1_500L
 
 private fun skipButtonSize(compact: Boolean): Dp = if (compact) 44.dp else 52.dp
 

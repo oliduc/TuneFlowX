@@ -292,6 +292,14 @@ fun NowPlayingScreen(
                 onVideoViewportBoundsChanged = onVideoViewportBoundsChanged,
                 onCyclePlaybackMode = viewModel::cyclePlaybackMode,
                 onRetry = viewModel::retry,
+                onSeek = { positionMs ->
+                    val playing = videoState as? VideoUiState.Playing
+                    if (videoState.hasVisiblePlayer && playing != null) {
+                        videoViewModel.seekBy(positionMs - playing.positionMs)
+                    } else {
+                        viewModel.seekTo(positionMs)
+                    }
+                },
                 onPrevious = {
                     if (videoState.hasVisiblePlayer) {
                         videoViewModel.seekBy(-NOW_PLAYING_VIDEO_SEEK_MS)
