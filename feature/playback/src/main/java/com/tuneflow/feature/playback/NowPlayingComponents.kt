@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -840,6 +842,8 @@ internal fun TransportControls(
             iconResId = if (videoActive) VideoR.drawable.smarttube_ic_rewind else VideoR.drawable.smarttube_ic_skip_previous,
             contentDescription = if (videoActive) tr("Rewind 10 seconds") else tr("Previous track"),
             onClick = onPrevious,
+            modifier = Modifier.size(if (compact) 44.dp else 52.dp),
+            shape = CircleShape,
         )
         VideoControlIconButton(
             iconResId = if (isPlaying) VideoR.drawable.smarttube_ic_pause else VideoR.drawable.smarttube_ic_play,
@@ -847,7 +851,8 @@ internal fun TransportControls(
             stateDescription = if (isPlaying) tr("Playing") else tr("Paused"),
             onClick = onTogglePlayPause,
             accent = true,
-            modifier = Modifier.size(width = 64.dp, height = 50.dp),
+            modifier = Modifier.size(width = if (compact) 72.dp else 84.dp, height = if (compact) 56.dp else 64.dp),
+            shape = RoundedCornerShape(if (compact) 22.dp else 26.dp),
             requestFocus = autoFocusTransport,
             onRequestedFocusApplied = onAutoFocusConsumed,
         )
@@ -855,6 +860,8 @@ internal fun TransportControls(
             iconResId = if (videoActive) VideoR.drawable.smarttube_ic_fast_forward else VideoR.drawable.smarttube_ic_skip_next,
             contentDescription = if (videoActive) tr("Fast-forward 10 seconds") else tr("Next track"),
             onClick = onNext,
+            modifier = Modifier.size(if (compact) 44.dp else 52.dp),
+            shape = CircleShape,
         )
         if (videoActive) {
             VideoControlIconButton(

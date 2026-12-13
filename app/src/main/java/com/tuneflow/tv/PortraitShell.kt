@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -151,8 +152,8 @@ private fun MiniPlayer(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(TuneFlowShapes.card)
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .clip(TuneFlowShapes.surface)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(TuneFlowSpacing.xs),
@@ -243,8 +244,9 @@ private fun MiniPlayerButton(
 ) {
     TuneFlowActionSurface(
         onClick = onClick,
-        modifier = Modifier.size(58.dp).semantics { contentDescription = label },
+        modifier = Modifier.size(52.dp).semantics { contentDescription = label },
         accent = accent,
+        shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
     ) {
         Icon(
