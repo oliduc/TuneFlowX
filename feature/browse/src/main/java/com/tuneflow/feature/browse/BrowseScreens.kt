@@ -40,6 +40,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -105,6 +107,7 @@ import com.tuneflow.core.design.TuneFlowSpacing
 import com.tuneflow.core.design.TuneFlowTrackRow
 import com.tuneflow.core.design.animateTuneFlowFocusScale
 import com.tuneflow.core.design.focusOutline
+import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.shimmerEffect
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
@@ -251,6 +254,15 @@ fun AlbumsScreen(
 private fun albumCellSize(): Dp = if (LocalPortraitScreen.current) 150.dp else 196.dp
 
 @Composable
+internal fun SortCheckIcon() {
+    Icon(
+        imageVector = TuneFlowIcons.Check,
+        contentDescription = null,
+        modifier = Modifier.size(FilterChipDefaults.IconSize),
+    )
+}
+
+@Composable
 private fun AlbumSortBar(
     selected: AlbumSort,
     onSelected: (AlbumSort) -> Unit,
@@ -263,24 +275,19 @@ private fun AlbumSortBar(
     ) {
         items(AlbumSort.entries, key = { it.name }) { sort ->
             val isSelected = sort == selected
-            TuneFlowActionSurface(
-                onClick = { onSelected(sort) },
+            FilterChip(
                 selected = isSelected,
-                shape = TuneFlowShapes.badge,
-                contentPadding = TuneFlowButtonPadding.compact,
+                onClick = { onSelected(sort) },
+                label = { Text(text = tr(sort.label), maxLines = 1) },
+                leadingIcon = if (isSelected) ({ SortCheckIcon() }) else null,
                 modifier =
-                    Modifier.semantics(mergeDescendants = true) {
-                        contentDescription = tr("Sort albums by {0}", tr(sort.label))
-                        this.selected = isSelected
-                    },
-            ) {
-                Text(
-                    text = if (isSelected) "✓ ${tr(sort.label)}" else tr(sort.label),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                )
-            }
+                    Modifier
+                        .focusRing(FilterChipDefaults.shape)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = tr("Sort albums by {0}", tr(sort.label))
+                            this.selected = isSelected
+                        },
+            )
         }
     }
 }

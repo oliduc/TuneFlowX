@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +48,7 @@ import com.tuneflow.core.design.TuneFlowArtwork
 import com.tuneflow.core.design.TuneFlowIcons
 import com.tuneflow.core.design.TuneFlowShapes
 import com.tuneflow.core.design.TuneFlowSpacing
+import com.tuneflow.core.design.focusRing
 import com.tuneflow.core.design.tr
 import com.tuneflow.core.design.trCount
 import com.tuneflow.core.network.ArtistSummary
@@ -136,18 +139,13 @@ private fun ArtistSortRow(
         contentPadding = PaddingValues(horizontal = TuneFlowSpacing.xs),
     ) {
         items(ArtistSort.entries) { option ->
-            TuneFlowActionSurface(
-                onClick = { onSelect(option) },
+            FilterChip(
                 selected = option == current,
-                modifier = Modifier.semantics { role = Role.RadioButton },
-            ) {
-                Text(
-                    text = tr(option.label),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                )
-            }
+                onClick = { onSelect(option) },
+                label = { Text(text = tr(option.label), maxLines = 1) },
+                leadingIcon = if (option == current) ({ SortCheckIcon() }) else null,
+                modifier = Modifier.focusRing(FilterChipDefaults.shape).semantics { role = Role.RadioButton },
+            )
         }
     }
 }
