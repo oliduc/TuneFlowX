@@ -24,9 +24,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -52,7 +53,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.WindowCompat
@@ -70,7 +70,6 @@ import com.tuneflow.core.design.TuneFlowThemes
 import com.tuneflow.core.design.isCompactScreen
 import com.tuneflow.core.design.isPortraitScreen
 import com.tuneflow.core.design.isTelevision
-import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.AccessibilityPreferencesStore
 import com.tuneflow.core.network.AppUpdateRepositoryFactory
 import com.tuneflow.core.network.AppearanceMode
@@ -105,6 +104,7 @@ import com.tuneflow.feature.browse.downloads.LocalDownloads
 import com.tuneflow.feature.playback.LocalComfortRequest
 import com.tuneflow.feature.playback.LocalFullScreenRequest
 import com.tuneflow.feature.playback.LyricsRepository
+import com.tuneflow.feature.playback.NowPlayingRequests
 import com.tuneflow.feature.video.VideoViewModel
 import com.tuneflow.feature.video.hasVisiblePlayer
 import java.io.File
@@ -1034,7 +1034,7 @@ private fun TuneFlowShell(
 
     // At launch, land on "Now playing" when a song was left in the queue: it is back there, paused,
     // and one press on Play carries on. Done once, so that going back to Home later is not undone.
-    var shuffleNotice by remember { mutableStateOf<String?>(null) }
+    var shuffleLoading by remember { mutableStateOf(false) }
     var startupHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (startupHandled) return@LaunchedEffect
@@ -1091,30 +1091,23 @@ private fun TuneFlowShell(
         }
     }
 
-    LaunchedEffect(shuffleNotice) {
-        if (shuffleNotice != null) {
-            delay(SHUFFLE_NOTICE_DURATION_MS)
-            shuffleNotice = null
-        }
-    }
-
     fun shuffleTracks(
         tracks: List<com.tuneflow.core.network.TrackSummary>,
         sourcePlaylistId: String? = null,
         sourcePlaylistName: String? = null,
     ) {
         scope.launch {
-            // Shuffling is silent: one message, once the queue is ready, so the tap is not lost.
-            val musicWasPlaying = playbackState.queue.currentItem != null
-            val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
-            videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
-            playlistUsageStore.record(sourcePlaylistId)
-            shuffleNotice =
-                if (musicWasPlaying) {
-                    tr("Shuffle ready: {0} songs follow the current song", queue.size)
-                } else {
-                    tr("Shuffle ready: {0} songs", queue.size)
-                }
+            // Shuffling is silent: a small spinner while the list is built, then the list itself.
+            shuffleLoading = true
+            try {
+                val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
+                videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
+                playlistUsageStore.record(sourcePlaylistId)
+            } finally {
+                shuffleLoading = false
+            }
+            shellState = shellState.openNowPlaying()
+            NowPlayingRequests.requestTrackList()
         }
     }
 
@@ -1268,36 +1261,31 @@ private fun TuneFlowShell(
                 buffering = playbackState.playbackStatus.let { it.expectedToPlay && it.phase == PlaybackPhase.Buffering },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
-            shuffleNotice?.let { ShuffleNotice(it, Modifier.align(Alignment.Center)) }
+            if (shuffleLoading) ShuffleLoadingIndicator(Modifier.align(Alignment.TopCenter))
         }
     }
 }
 
-/** Says, in the middle of the screen, that the shuffle has been prepared. */
+/** A small round spinner at the top, while the list of a shuffle is being built. */
 @Composable
-private fun ShuffleNotice(
-    message: String,
-    modifier: Modifier = Modifier,
-) {
+private fun ShuffleLoadingIndicator(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
-                .padding(horizontal = 32.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .padding(top = 12.dp)
+                .size(40.dp)
+                .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.secondaryContainer)
-                .padding(horizontal = 28.dp, vertical = 20.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.titleMedium,
+        CircularProgressIndicator(
+            modifier = Modifier.size(22.dp),
+            strokeWidth = 3.dp,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
-            textAlign = TextAlign.Center,
         )
     }
 }
-
-private const val SHUFFLE_NOTICE_DURATION_MS = 2_000L
 
 /** How long the start waits for the saved queue to come back before staying on Home. */
 private const val STARTUP_RESTORE_WAIT_MS = 4_000L
