@@ -3,7 +3,6 @@ package com.tuneflow.tv
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,7 +53,6 @@ internal fun LibraryPage(
                     selected = isSelected,
                     onClick = { if (!isSelected) onSelect(tab) },
                     shape = shape,
-                    contentPadding = PaddingValues(horizontal = 4.dp),
                     modifier =
                         Modifier
                             .fingerTarget()
@@ -64,7 +62,7 @@ internal fun LibraryPage(
                                     tr("{0} view. ", label) + if (isSelected) tr("Selected.") else ""
                             },
                 ) {
-                    Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                 }
             }
         }
