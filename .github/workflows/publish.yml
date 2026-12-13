@@ -1,7 +1,7 @@
 name: Publish
 
 # Started by hand (Actions > Publish > Run workflow): builds the current state of
-# the main branch (still called beta before its renaming), signs it and publishes the release the application offers.
+# the main branch, signs it and publishes the release the application offers.
 on:
   workflow_dispatch:
 
@@ -20,7 +20,7 @@ jobs:
       - name: Only publish the main branch
         run: |
           case "$GITHUB_REF" in
-            refs/heads/main|refs/heads/beta) ;;
+            refs/heads/main) ;;
             *) echo "::error::Choose the main branch."; exit 1 ;;
           esac
 
