@@ -11,7 +11,7 @@ import com.google.gson.JsonParseException
  */
 object RadioListParser {
     fun parse(text: String): List<RadioStation> {
-        val content = text.removePrefix("﻿").trim()
+        val content = text.removePrefix("\uFEFF").trim()
         return when {
             content.startsWith("{") -> parseJson(content)
             content.startsWith("[playlist]", ignoreCase = true) -> parsePls(content)

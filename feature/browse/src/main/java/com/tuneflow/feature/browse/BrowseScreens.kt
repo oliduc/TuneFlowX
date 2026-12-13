@@ -1313,17 +1313,13 @@ fun SearchScreen(
             if (query.isNotBlank() && state.suggestions.isNotEmpty()) {
                 item { SectionTitle(title = tr("Suggestions")) }
                 item {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
-                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
-                    ) {
-                        state.suggestions.forEach { suggestion ->
-                            key(suggestion) {
-                                PremiumChip(
-                                    label = suggestion,
-                                    onClick = { viewModel.applySuggestedQuery(suggestion) },
-                                )
-                            }
+                    // Many suggestions: they stay on one line, so the results stay in view.
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
+                        items(state.suggestions, key = { it }) { suggestion ->
+                            PremiumChip(
+                                label = suggestion,
+                                onClick = { viewModel.applySuggestedQuery(suggestion) },
+                            )
                         }
                     }
                 }
