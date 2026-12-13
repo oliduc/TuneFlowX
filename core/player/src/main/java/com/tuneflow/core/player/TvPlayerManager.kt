@@ -594,18 +594,19 @@ class TvPlayerManager(
             }
     }
 
+    private fun canCrossfade(): Boolean =
+        !isReleased && outgoingPlayer == null && !isLive() && player.isPlaying && player.hasNextMediaItem() &&
+            !(_playbackMode.value == PlaybackMode.Loop && _queue.value.items.size <= 1)
+
     private fun startCrossfadeIfDue() {
-        if (isReleased || outgoingPlayer != null || isLive() || !player.isPlaying) return
-        if (_playbackMode.value == PlaybackMode.Loop && _queue.value.items.size <= 1) return
-        if (!player.hasNextMediaItem()) return
+        if (!canCrossfade()) return
         val duration = player.duration
         if (duration == C.TIME_UNSET || duration <= 0L) return
         // A short song gets a shorter fade: never more than a third of it.
         val fadeMs = minOf(crossfadeMs, duration / CROSSFADE_MAX_SHARE)
         val position = player.currentPosition
         val remaining = duration - position
-        if (remaining > fadeMs || remaining < CROSSFADE_MIN_REMAINING_MS) return
-        beginCrossfade(position, remaining)
+        if (remaining in CROSSFADE_MIN_REMAINING_MS..fadeMs) beginCrossfade(position, remaining)
     }
 
     @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
