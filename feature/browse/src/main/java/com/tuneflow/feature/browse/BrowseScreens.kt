@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -1168,6 +1172,7 @@ fun PlaylistsScreen(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 @Suppress("CyclomaticComplexMethod")
 fun SearchScreen(
     viewModel: SearchViewModel,
@@ -1267,35 +1272,39 @@ fun SearchScreen(
             if (query.isBlank() && state.recentQueries.isNotEmpty()) {
                 item { SectionTitle(title = tr("Recent Queries")) }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
-                        items(state.recentQueries, key = { it }) { recentQuery ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                PremiumChip(
-                                    label = recentQuery,
-                                    onClick = { viewModel.applySuggestedQuery(recentQuery) },
-                                )
-                                RemoveRecentQueryButton(
-                                    query = recentQuery,
-                                    onClick = { viewModel.removeRecentQuery(recentQuery) },
-                                )
+                    // As many lines as needed: nothing to slide sideways, on a phone or a television.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    ) {
+                        state.recentQueries.forEach { recentQuery ->
+                            key(recentQuery) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    PremiumChip(
+                                        label = recentQuery,
+                                        onClick = { viewModel.applySuggestedQuery(recentQuery) },
+                                    )
+                                    RemoveRecentQueryButton(
+                                        query = recentQuery,
+                                        onClick = { viewModel.removeRecentQuery(recentQuery) },
+                                    )
+                                }
                             }
                         }
-                        item(key = "clear-recent-queries") {
-                            TuneFlowActionSurface(
-                                onClick = viewModel::clearRecentQueries,
-                                shape = CircleShape,
-                                modifier = Modifier.semantics { role = Role.Button },
-                            ) {
-                                Text(
-                                    text = tr("Clear all"),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                )
-                            }
+                        TuneFlowActionSurface(
+                            onClick = viewModel::clearRecentQueries,
+                            shape = CircleShape,
+                            modifier = Modifier.semantics { role = Role.Button },
+                        ) {
+                            Text(
+                                text = tr("Clear all"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
@@ -1304,12 +1313,17 @@ fun SearchScreen(
             if (query.isNotBlank() && state.suggestions.isNotEmpty()) {
                 item { SectionTitle(title = tr("Suggestions")) }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
-                        items(state.suggestions, key = { it }) { suggestion ->
-                            PremiumChip(
-                                label = suggestion,
-                                onClick = { viewModel.applySuggestedQuery(suggestion) },
-                            )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                    ) {
+                        state.suggestions.forEach { suggestion ->
+                            key(suggestion) {
+                                PremiumChip(
+                                    label = suggestion,
+                                    onClick = { viewModel.applySuggestedQuery(suggestion) },
+                                )
+                            }
                         }
                     }
                 }
@@ -2709,13 +2723,15 @@ private fun PremiumChip(
         shape = TuneFlowShapes.badge,
         onClick = onClick,
     ) {
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
+            Text(
+                text = label,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
