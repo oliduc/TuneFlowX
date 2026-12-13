@@ -44,6 +44,19 @@ class SearchHistoryStore(private val context: Context) {
         }
     }
 
+    suspend fun remove(query: String) {
+        context.searchHistoryDataStore.edit { prefs ->
+            prefs[Keys.queries] =
+                prefs.toRecentQueries()
+                    .filterNot { it.equals(query.trim(), ignoreCase = true) }
+                    .joinToString(separator = "\n")
+        }
+    }
+
+    suspend fun clear() {
+        context.searchHistoryDataStore.edit { prefs -> prefs.remove(Keys.queries) }
+    }
+
     private fun Preferences.toRecentQueries(): List<String> {
         val raw = this[Keys.queries] ?: return emptyList()
         return raw
