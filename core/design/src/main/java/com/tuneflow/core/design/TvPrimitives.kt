@@ -53,7 +53,8 @@ fun TuneFlowFocusableCard(
         enabled = enabled,
         shape = shape,
         focusedScale = LocalTuneFlowMotion.current.cardFocusScale,
-        restingColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+        restingColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        restingBorderAlpha = 0f,
         contentPadding = contentPadding,
         onFocusedChange = onFocusedChange,
         content = content,
@@ -109,6 +110,7 @@ private fun TuneFlowFocusableSurface(
     focusedScale: Float,
     restingColor: Color,
     focusedColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    restingBorderAlpha: Float = 0.20f,
     contentPadding: PaddingValues,
     contentAlignment: Alignment = Alignment.TopStart,
     onFocusedChange: (Boolean) -> Unit,
@@ -147,7 +149,11 @@ private fun TuneFlowFocusableSurface(
                 .alpha(if (enabled) 1f else 0.48f)
                 .clip(shape)
                 .background(backgroundColor)
-                .focusOutline(focused, shape, restingColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
+                .focusOutline(
+                    focused,
+                    shape,
+                    restingColor = MaterialTheme.colorScheme.outline.copy(alpha = restingBorderAlpha),
+                )
                 .onFocusChanged {
                     focused = it.hasFocus
                     onFocusedChange(it.hasFocus)
