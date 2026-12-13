@@ -144,7 +144,7 @@ Une palette neutre chaude et sombre, relevée par un unique accent doré. Chaque
 ### Named Rules
 **La règle de l'accent unique.** L'accent n'apparaît que pour dire « actif » ou « principal ». Une même page ne porte jamais deux accents qui se font concurrence.
 
-**La règle du focus jaune.** Le jaune (#FFD600), avec un trait noir intérieur, est réservé au focus de la télécommande. Aucun autre état n'a de contour coloré, et ce jaune est identique dans tous les thèmes. Il ne sert jamais de couleur de marque.
+**La règle du focus jaune.** L'anneau de focus est réservé à la télécommande et au clavier. Il est jaune (#FFD600) avec un trait noir intérieur sur les thèmes sombres, et or foncé (#7A5B00) avec un trait blanc intérieur sur les thèmes clairs (le jaune n'y atteint que 1,3:1). Aucun autre état n'a de contour coloré. Il ne sert jamais de couleur de marque.
 
 ## Typography
 
@@ -187,17 +187,17 @@ Formes simples et peu arrondies : 8 dp pour les boutons, champs, badges et ligne
 ## Components
 
 ### Buttons
-- **Shape:** coins de 8 dp, hauteur minimale de 44 dp.
+- **Shape:** forme ronde (Material Design 3), hauteur minimale de 44 dp. Les boutons du lecteur sont des cercles ; le bouton lecture est une pastille arrondie plus grande.
 - **Primary:** fond champagne (#D8BE91), texte foncé (#211B12).
-- **Secondary:** fond charbon conteneur haut, texte os, sans contour.
-- **Hover / Focus:** agrandissement ×1,05 sur télévision, en 150 ms ; contour jaune avec trait noir intérieur. Rien ne change au toucher sur téléphone.
+- **Secondary:** bouton tonal (fond de conteneur haut), texte os, sans contour. Les boutons à bascule actifs prennent le conteneur d'accent.
+- **Hover / Focus:** agrandissement ×1,05 sur télévision, en 150 ms ; anneau de focus (voir la règle du focus). Rien ne change au toucher sur téléphone.
 
 ### Chips / Badges
-- **Style:** fond de surface tonale, texte gris sauge, coins de 8 dp. Servent au format audio (M4A, FLAC), au débit (Originale) et aux options d'un réglage.
+- **Style:** fond de surface tonale, texte gris sauge, forme de puce Material Design 3. Les tris de la Bibliothèque sont des puces filtre avec coche. Servent au format audio (M4A, FLAC), au débit (Originale) et aux options d'un réglage.
 - **State:** l'option choisie reçoit une coche « ✓ » devant son libellé.
 
 ### Cards / Containers
-- **Corner Style:** 12 dp.
+- **Corner Style:** 12 dp, sans contour au repos : la hiérarchie vient du ton de surface.
 - **Background:** charbon surface ; le conteneur du lecteur et des dialogues monte d'un niveau.
 - **Shadow Strategy:** aucune (voir Elevation & Depth).
 - **Internal Padding:** 8 à 16 dp.
@@ -207,7 +207,7 @@ Formes simples et peu arrondies : 8 dp pour les boutons, champs, badges et ligne
 - **Focus:** contour jaune sur télévision ; mise à l'échelle de 1,01.
 
 ### Navigation
-- **Style:** quatre destinations, texte en label, destination active en champagne sur fond de conteneur. Sur téléphone en portrait la navigation est en bas, sur téléphone en paysage et sur télévision elle est en colonne à gauche.
+- **Style:** quatre destinations, icône et texte, barre de navigation Material Design 3 en bas sur téléphone en portrait (onglets de la Bibliothèque en boutons segmentés), destination active en champagne sur fond de conteneur. Sur téléphone en portrait la navigation est en bas, sur téléphone en paysage et sur télévision elle est en colonne à gauche.
 
 ### Lecteur (signature)
 Pochette en grand, puis titre, artiste et album en trois lignes de poids décroissant, une rangée d'actions (format audio, débit, mode de lecture, favori, liste des morceaux, album, artiste, paroles, minuterie et réveil, plein écran, préférence vidéo), la progression, et enfin précédent / lecture / suivant. Les paroles et la minuterie n'apparaissent que lorsqu'elles sont disponibles.
@@ -218,7 +218,7 @@ Pochette en grand, puis titre, artiste et album en trois lignes de poids décroi
 - **Do** utiliser l'accent champagne (#D8BE91) uniquement pour les états actifs et l'action principale.
 - **Do** exprimer la hiérarchie par les niveaux de surface tonale, pas par des ombres.
 - **Do** laisser les pochettes d'albums porter la couleur de l'écran.
-- **Do** garder un focus jaune (#FFD600) à trait noir intérieur sur tous les éléments focalisables à la télécommande.
+- **Do** garder l'anneau de focus (jaune #FFD600 en sombre, or foncé #7A5B00 en clair) sur tous les éléments focalisables à la télécommande.
 - **Do** respecter les marges de sécurité de la télévision : 48 dp à gauche et à droite, 27 dp en haut et en bas.
 - **Do** donner à toute zone tactile sur téléphone au moins 48 dp.
 
