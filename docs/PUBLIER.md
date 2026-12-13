@@ -40,7 +40,7 @@ Supprimez ensuite `tuneflow.jks.txt` (`rm tuneflow.jks.txt`). N'envoyez la clé 
 ### 4. Choisir la branche par défaut
 
 Ouvrez <https://github.com/oliduc/TuneFlowX/settings>, rubrique **Default branch**, bouton ⇄,
-choisissez `beta` et confirmez.
+choisissez `main` et confirmez.
 
 ## À chaque publication
 
