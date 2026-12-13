@@ -200,6 +200,9 @@ class MainActivity : ComponentActivity() {
                 playerManager.setKeepsPlayingInBackground(enabled && isCompactScreen(resources.configuration))
             }
         }
+        lifecycleScope.launch {
+            playbackPreferencesStore.crossfadeSecondsFlow.collect(playerManager::setCrossfadeSeconds)
+        }
         monitorAppUpdates(appUpdateCoordinator)
 
         val videoOverlayHost =

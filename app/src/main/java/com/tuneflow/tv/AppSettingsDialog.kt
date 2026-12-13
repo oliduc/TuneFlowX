@@ -244,6 +244,8 @@ internal fun AppSettingsDialog(
                     Spacer(Modifier.height(TuneFlowSpacing.xxs))
                     FullScreenDelaySection(onFocus = { onPreviewTheme(selectedThemeId) })
 
+                    SongTransitionSection(onFocus = { onPreviewTheme(selectedThemeId) })
+
                     // A television keeps closing the application when leaving it.
                     if (LocalCompactScreen.current) {
                         BackgroundPlaybackSection(onFocus = { onPreviewTheme(selectedThemeId) })

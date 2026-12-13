@@ -68,6 +68,12 @@ class TvPlayerManager(
     private var fade = 1f
     private var wakeUpJob: Job? = null
 
+    private var crossfadeMs = 0L
+    private var crossfadeGain = 1f
+    private var crossfadeWatcher: Job? = null
+    private var crossfadeRamp: Job? = null
+    private var outgoingPlayer: ExoPlayer? = null
+
     private val _streamTitle = MutableStateFlow<String?>(null)
 
     /** What a radio announces inside its stream, usually the song on the air. */
@@ -93,23 +99,26 @@ class TvPlayerManager(
     private var isLiveForLoading = false
 
     @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
-    val player: ExoPlayer =
-        ExoPlayer.Builder(
-            appContext,
-            DefaultRenderersFactory(appContext)
-                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
-                .setEnableDecoderFallback(true),
+    private fun newRenderersFactory() =
+        DefaultRenderersFactory(appContext)
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            .setEnableDecoderFallback(true)
+
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+    private fun newMediaSourceFactory() =
+        DefaultMediaSourceFactory(
+            SelectiveCacheDataSource.Factory(
+                direct = DefaultDataSource.Factory(appContext),
+                cache = PlaybackCache.get(appContext),
+                upstream = DefaultDataSource.Factory(appContext),
+            ),
         )
+
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+    val player: ExoPlayer =
+        ExoPlayer.Builder(appContext, newRenderersFactory())
             .setHandleAudioBecomingNoisy(true)
-            .setMediaSourceFactory(
-                DefaultMediaSourceFactory(
-                    SelectiveCacheDataSource.Factory(
-                        direct = DefaultDataSource.Factory(appContext),
-                        cache = PlaybackCache.get(appContext),
-                        upstream = DefaultDataSource.Factory(appContext),
-                    ),
-                ),
-            )
+            .setMediaSourceFactory(newMediaSourceFactory())
             .setLoadControl(
                 LiveStartLoadControl { if (isLiveForLoading) _prebufferSeconds.value * 1_000_000L else 0L },
             )
@@ -186,6 +195,7 @@ class TvPlayerManager(
                             reason: Int,
                         ) {
                             if (isLive()) onLivePlayWhenReady(playWhenReady)
+                            if (!playWhenReady) cancelCrossfade()
                             if (!playWhenReady && !exo.isPlaying) {
                                 pauseCurrentListen()
                                 expectedToPlay = false
@@ -291,7 +301,7 @@ class TvPlayerManager(
     }
 
     private fun applyVolume() {
-        player.volume = fade * if (isLive()) _radioVolumePercent.value / 100f else 1f
+        player.volume = fade * crossfadeGain * if (isLive()) _radioVolumePercent.value / 100f else 1f
     }
 
     /** Brings back the saved queue, paused where it was left. */
@@ -323,6 +333,7 @@ class TvPlayerManager(
     ) {
         if (items.isEmpty()) return
 
+        cancelCrossfade()
         listenSessionTracker.reset()
         val queue = PlaybackQueue().replace(items, startIndex, sourcePlaylistId, sourcePlaylistName)
         _queue.value = queue
@@ -417,6 +428,7 @@ class TvPlayerManager(
         if (queue.items.isEmpty()) return
 
         val clamped = index.coerceIn(0, queue.items.lastIndex)
+        cancelCrossfade()
         listenSessionTracker.reset()
         lastError = null
         expectedToPlay = playWhenReady
@@ -452,6 +464,7 @@ class TvPlayerManager(
     }
 
     override fun stopAndClear() {
+        cancelCrossfade()
         listenSessionTracker.reset()
         expectedToPlay = false
         lastError = null
@@ -479,6 +492,7 @@ class TvPlayerManager(
             playStationBeside(1)
             return
         }
+        cancelCrossfade()
         listenSessionTracker.reset()
         lastError = null
         expectedToPlay = player.playWhenReady || _isPlaying.value
@@ -494,6 +508,7 @@ class TvPlayerManager(
             playStationBeside(-1)
             return
         }
+        cancelCrossfade()
         listenSessionTracker.reset()
         lastError = null
         expectedToPlay = player.playWhenReady || _isPlaying.value
@@ -557,12 +572,108 @@ class TvPlayerManager(
         _keepsPlayingInBackground.value = enabled
     }
 
+    /**
+     * Sets how long one song fades into the next: 0 for none. The song is handed over a few
+     * seconds before its end: a second player finishes it, fading out, while the main player
+     * already starts the next one, fading in.
+     */
+    fun setCrossfadeSeconds(seconds: Int) {
+        crossfadeMs = seconds.coerceAtLeast(0) * 1_000L
+        crossfadeWatcher?.cancel()
+        crossfadeWatcher = null
+        if (crossfadeMs == 0L) {
+            cancelCrossfade()
+            return
+        }
+        crossfadeWatcher =
+            scope.launch {
+                while (isActive) {
+                    delay(CROSSFADE_POLL_MS)
+                    startCrossfadeIfDue()
+                }
+            }
+    }
+
+    private fun startCrossfadeIfDue() {
+        if (isReleased || outgoingPlayer != null || isLive() || !player.isPlaying) return
+        if (_playbackMode.value == PlaybackMode.Loop && _queue.value.items.size <= 1) return
+        if (!player.hasNextMediaItem()) return
+        val duration = player.duration
+        if (duration == C.TIME_UNSET || duration <= 0L) return
+        // A short song gets a shorter fade: never more than a third of it.
+        val fadeMs = minOf(crossfadeMs, duration / CROSSFADE_MAX_SHARE)
+        val position = player.currentPosition
+        val remaining = duration - position
+        if (remaining > fadeMs || remaining < CROSSFADE_MIN_REMAINING_MS) return
+        beginCrossfade(position, remaining)
+    }
+
+    @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
+    private fun beginCrossfade(
+        positionMs: Long,
+        fadeMs: Long,
+    ) {
+        val item = player.currentMediaItem ?: return
+        val helper =
+            ExoPlayer.Builder(appContext, newRenderersFactory())
+                .setMediaSourceFactory(newMediaSourceFactory())
+                .build()
+        // The helper only finishes the song: the main player keeps the focus, the queue and the session.
+        helper.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build(),
+            false,
+        )
+        helper.setMediaItem(item, positionMs)
+        helper.volume = fade
+        helper.prepare()
+        helper.play()
+        outgoingPlayer = helper
+        endCurrentListen()
+        crossfadeGain = 0f
+        applyVolume()
+        player.seekToNextMediaItem()
+        crossfadeRamp =
+            scope.launch {
+                val started = SystemClock.elapsedRealtime()
+                while (isActive) {
+                    val progress = ((SystemClock.elapsedRealtime() - started).toFloat() / fadeMs).coerceIn(0f, 1f)
+                    // Equal power: the sum of the two sounds keeps the same loudness.
+                    val angle = progress * (Math.PI.toFloat() / 2f)
+                    crossfadeGain = kotlin.math.sin(angle)
+                    helper.volume = fade * kotlin.math.cos(angle)
+                    applyVolume()
+                    if (progress >= 1f) break
+                    delay(CROSSFADE_STEP_MS)
+                }
+                finishCrossfade()
+            }
+    }
+
+    private fun finishCrossfade() {
+        outgoingPlayer?.release()
+        outgoingPlayer = null
+        crossfadeGain = 1f
+        if (!isReleased) applyVolume()
+    }
+
+    /** Ends a fade in progress at once: the old song stops, the new one is at full volume. */
+    private fun cancelCrossfade() {
+        crossfadeRamp?.cancel()
+        crossfadeRamp = null
+        if (outgoingPlayer != null || crossfadeGain != 1f) finishCrossfade()
+    }
+
     fun setPrebufferSeconds(seconds: Int) {
         _prebufferSeconds.value = seconds
         radioPreferences.edit().putInt(PREBUFFER_KEY, seconds).apply()
     }
 
     fun release() {
+        crossfadeWatcher?.cancel()
+        cancelCrossfade()
         wakeUpJob?.cancel()
         sleepTimer.set(null)
         listenSessionTracker.reset()
@@ -745,6 +856,10 @@ private const val RADIO_PREFERENCES = "tuneflow_radio"
 private const val RADIO_LAUNCH_VOLUME_PERCENT = 75
 private const val WAKE_UP_STEPS = 30
 private const val PREBUFFER_KEY = "prebuffer_seconds"
+private const val CROSSFADE_POLL_MS = 250L
+private const val CROSSFADE_STEP_MS = 100L
+private const val CROSSFADE_MAX_SHARE = 3
+private const val CROSSFADE_MIN_REMAINING_MS = 1_000L
 
 internal fun QueueItem.toMediaItem(): MediaItem {
     val builder =
