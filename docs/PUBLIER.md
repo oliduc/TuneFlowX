@@ -46,13 +46,13 @@ choisissez `beta` et confirmez.
 
 1. Essayez « TuneFlow Beta » (Actions → Beta APK → dernier résultat réussi).
 2. Ouvrez <https://github.com/oliduc/TuneFlowX/actions/workflows/publish.yml>.
-3. **Run workflow**, branche `beta`, puis **Run workflow**.
+3. **Run workflow**, branche `main`, puis **Run workflow**.
 4. Après quelques minutes, la version apparaît dans
    [Releases](https://github.com/oliduc/TuneFlowX/releases).
 
 ## Les bêtas
 
-Chaque envoi sur la branche `beta` qui réussit les tests et contrôles publie automatiquement une
+Chaque envoi sur la branche `main` qui réussit les tests et contrôles publie automatiquement une
 préversion dans [Releases](https://github.com/oliduc/TuneFlowX/releases). **TuneFlow Beta** ne se met à
 jour que vers ces préversions, et **TuneFlow** que vers les versions publiées à la main.
 
