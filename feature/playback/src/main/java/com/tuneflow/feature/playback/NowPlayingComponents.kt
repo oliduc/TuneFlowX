@@ -453,6 +453,7 @@ internal fun StreamModeButton(
                     role = Role.Button
                     contentDescription = tr("Audio stream format: {0}. Select to switch format.", label)
                 },
+        shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -512,6 +513,7 @@ internal fun StreamControlRow(
             isPending = favoriteState.isPending,
             onClick = onToggleFavorite,
             modifier = Modifier.size(44.dp),
+            shape = CircleShape,
         )
         QueueToggleIconButton(
             active = activePanel == NowPlayingPanel.TrackList,
@@ -712,9 +714,10 @@ private fun PlaybackModeIconButton(
                 PlaybackMode.Shuffle -> tr("Shuffle")
                 PlaybackMode.Loop -> tr("Repeat")
             },
-        accent = active,
+        selected = active,
         onClick = onClick,
         modifier = Modifier.size(44.dp),
+        shape = CircleShape,
     )
 }
 
@@ -729,9 +732,10 @@ private fun QueueToggleIconButton(
         icon = TuneFlowIcons.QueueList,
         contentDescription = tr("Track list"),
         stateDescription = if (active) tr("Expanded") else tr("Collapsed"),
-        accent = active,
+        selected = active,
         onClick = onClick,
         modifier = Modifier.size(44.dp),
+        shape = CircleShape,
         requestFocus = requestFocus,
         onRequestedFocusApplied = onRequestedFocusApplied,
     )
@@ -745,6 +749,7 @@ private fun TrackLinkButtons(links: TrackLinks) {
             contentDescription = tr("Show the album"),
             onClick = openAlbum,
             modifier = Modifier.size(44.dp),
+            shape = CircleShape,
         )
     }
     links.openArtist?.let { openArtist ->
@@ -753,6 +758,7 @@ private fun TrackLinkButtons(links: TrackLinks) {
             contentDescription = tr("Show the artist"),
             onClick = openArtist,
             modifier = Modifier.size(44.dp),
+            shape = CircleShape,
         )
     }
 }
@@ -768,9 +774,10 @@ private fun LyricsToggleButton(
         iconResId = R.drawable.ic_lyrics,
         contentDescription = tr("Lyrics"),
         stateDescription = if (active) tr("Expanded") else tr("Collapsed"),
-        accent = active,
+        selected = active,
         onClick = onClick,
         modifier = Modifier.size(44.dp),
+        shape = CircleShape,
         requestFocus = requestFocus,
         onRequestedFocusApplied = onRequestedFocusApplied,
     )

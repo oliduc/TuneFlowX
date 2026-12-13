@@ -986,6 +986,7 @@ fun VideoControlIconButton(
     iconResId: Int? = null,
     icon: ImageVector? = null,
     accent: Boolean = false,
+    selected: Boolean = false,
     enabled: Boolean = true,
     stateDescription: String? = null,
     requestFocusId: Long = 0L,
@@ -1006,6 +1007,7 @@ fun VideoControlIconButton(
     TuneFlowActionSurface(
         onClick = onClick,
         accent = accent,
+        selected = selected,
         enabled = enabled,
         shape = shape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
@@ -1021,7 +1023,12 @@ fun VideoControlIconButton(
                 }
                 .then(if (requestsOwnFocus) Modifier.focusRequester(requester) else Modifier),
     ) {
-        val tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+        val tint =
+            when {
+                accent -> MaterialTheme.colorScheme.onPrimary
+                selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                else -> MaterialTheme.colorScheme.onSurface
+            }
         if (icon != null) {
             Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = tint)
         } else if (iconResId != null) {
