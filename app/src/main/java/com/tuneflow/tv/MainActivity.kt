@@ -1061,15 +1061,33 @@ private fun TuneFlowShell(
         }
     }
 
+    val shuffleToast = remember { arrayOfNulls<android.widget.Toast>(1) }
+
+    fun announceShuffle(message: String) {
+        shuffleToast[0]?.cancel()
+        shuffleToast[0] =
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+    }
+
     fun shuffleTracks(
         tracks: List<com.tuneflow.core.network.TrackSummary>,
         sourcePlaylistId: String? = null,
         sourcePlaylistName: String? = null,
     ) {
         scope.launch {
+            // Shuffling is silent: say what is happening, for a few seconds, so the tap is not lost.
+            val musicWasPlaying = playbackState.queue.currentItem != null
+            announceShuffle(tr("Loading the upcoming songs…"))
             val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
             videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
             playlistUsageStore.record(sourcePlaylistId)
+            announceShuffle(
+                if (musicWasPlaying) {
+                    tr("Shuffle ready: {0} songs follow the current song", queue.size)
+                } else {
+                    tr("Shuffle ready: {0} songs", queue.size)
+                },
+            )
         }
     }
 
