@@ -13,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -609,20 +607,21 @@ internal fun StreamControlRow(
             onClick = onVideoAction,
         )
     }
-    if (LocalPortraitScreen.current) {
-        // Held upright, the controls take as many lines as they need.
+    if (LocalPortraitScreen.current || LocalCompactScreen.current) {
+        // On a phone, held either way, the controls take as many lines as they need: nothing to slide.
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs, Alignment.CenterHorizontally),
+            horizontalArrangement =
+                Arrangement.spacedBy(
+                    TuneFlowSpacing.xs,
+                    if (LocalPortraitScreen.current) Alignment.CenterHorizontally else Alignment.Start,
+                ),
             verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
         ) {
             controls()
         }
     } else {
-        // On a phone the row can be wider than its column: it then slides under the finger.
-        val slide = if (LocalCompactScreen.current) Modifier.horizontalScroll(rememberScrollState()) else Modifier
         Row(
-            modifier = slide,
             horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
