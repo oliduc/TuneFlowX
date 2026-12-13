@@ -81,6 +81,14 @@ class SearchViewModel(
         onQueryChanged(query)
     }
 
+    fun removeRecentQuery(query: String) {
+        viewModelScope.launch { historyStore.remove(query) }
+    }
+
+    fun clearRecentQueries() {
+        viewModelScope.launch { historyStore.clear() }
+    }
+
     private fun suggestionsFor(bundle: SearchBundle): List<String> {
         return buildList {
             addAll(bundle.artists.map { it.name })

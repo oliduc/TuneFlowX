@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -59,6 +60,7 @@ import com.tuneflow.core.design.TuneFlowThemes
 import com.tuneflow.core.design.isCompactScreen
 import com.tuneflow.core.design.isPortraitScreen
 import com.tuneflow.core.design.isTelevision
+import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.AccessibilityPreferencesStore
 import com.tuneflow.core.network.AppUpdateRepositoryFactory
 import com.tuneflow.core.network.AppearanceMode
@@ -100,8 +102,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -1018,6 +1022,21 @@ private fun TuneFlowShell(
         libraryTabStore.save(shellState.libraryTab)
     }
 
+    // At launch, land on "Now playing" when a song was left in the queue: it is back there, paused,
+    // and one press on Play carries on. Done once, so that going back to Home later is not undone.
+    var startupHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (startupHandled) return@LaunchedEffect
+        val restored =
+            withTimeoutOrNull(STARTUP_RESTORE_WAIT_MS) {
+                snapshotFlow { playbackState.queue.currentItem }.first { it != null }
+            }
+        startupHandled = true
+        if (restored != null && !restored.isLive && shellState.backStack.size == 1) {
+            shellState = shellState.openNowPlaying()
+        }
+    }
+
     LaunchedEffect(shellState.showNowPlaying, videoViewModel) {
         videoViewModel.setNowPlayingVisible(shellState.showNowPlaying)
     }
@@ -1061,15 +1080,33 @@ private fun TuneFlowShell(
         }
     }
 
+    val shuffleToast = remember { arrayOfNulls<android.widget.Toast>(1) }
+
+    fun announceShuffle(message: String) {
+        shuffleToast[0]?.cancel()
+        shuffleToast[0] =
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+    }
+
     fun shuffleTracks(
         tracks: List<com.tuneflow.core.network.TrackSummary>,
         sourcePlaylistId: String? = null,
         sourcePlaylistName: String? = null,
     ) {
         scope.launch {
+            // Shuffling is silent: say what is happening, for a few seconds, so the tap is not lost.
+            val musicWasPlaying = playbackState.queue.currentItem != null
+            announceShuffle(tr("Loading the upcoming songs…"))
             val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
             videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
             playlistUsageStore.record(sourcePlaylistId)
+            announceShuffle(
+                if (musicWasPlaying) {
+                    tr("Shuffle ready: {0} songs follow the current song", queue.size)
+                } else {
+                    tr("Shuffle ready: {0} songs", queue.size)
+                },
+            )
         }
     }
 
@@ -1226,6 +1263,9 @@ private fun TuneFlowShell(
         }
     }
 }
+
+/** How long the start waits for the saved queue to come back before staying on Home. */
+private const val STARTUP_RESTORE_WAIT_MS = 4_000L
 
 private const val FAVORITE_ERROR_DURATION_MS = 4_000L
 

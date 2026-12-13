@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -1268,10 +1269,33 @@ fun SearchScreen(
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s)) {
                         items(state.recentQueries, key = { it }) { recentQuery ->
-                            PremiumChip(
-                                label = recentQuery,
-                                onClick = { viewModel.applySuggestedQuery(recentQuery) },
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.xxs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                PremiumChip(
+                                    label = recentQuery,
+                                    onClick = { viewModel.applySuggestedQuery(recentQuery) },
+                                )
+                                RemoveRecentQueryButton(
+                                    query = recentQuery,
+                                    onClick = { viewModel.removeRecentQuery(recentQuery) },
+                                )
+                            }
+                        }
+                        item(key = "clear-recent-queries") {
+                            TuneFlowActionSurface(
+                                onClick = viewModel::clearRecentQueries,
+                                shape = CircleShape,
+                                modifier = Modifier.semantics { role = Role.Button },
+                            ) {
+                                Text(
+                                    text = tr("Clear all"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 }
@@ -2639,6 +2663,31 @@ private fun PlaylistFavoriteButton(
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
+        )
+    }
+}
+
+/** A small round cross beside a recent search: forgets that one search. */
+@Composable
+private fun RemoveRecentQueryButton(
+    query: String,
+    onClick: () -> Unit,
+) {
+    TuneFlowActionSurface(
+        onClick = onClick,
+        shape = CircleShape,
+        contentPadding = PaddingValues(TuneFlowSpacing.xs),
+        modifier =
+            Modifier.semantics {
+                role = Role.Button
+                contentDescription = tr("Remove {0} from recent searches", query)
+            },
+    ) {
+        Icon(
+            imageVector = TuneFlowIcons.Close,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
