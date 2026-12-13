@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +47,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -497,6 +500,7 @@ internal fun NavRail(
         NavSection.entries.forEach { section ->
             NavRailItem(
                 label = tr(section.title),
+                icon = section.icon,
                 selected = currentSection == section && !isNowPlayingActive,
                 onClick = { onSectionSelected(section) },
             )
@@ -677,6 +681,7 @@ internal fun profileAboutKeyAction(
 @Composable
 private fun NavRailItem(
     label: String,
+    icon: ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -694,7 +699,7 @@ private fun NavRailItem(
                         tr("{0} navigation tab. ", label) + if (selected) tr("Selected.") else ""
                 },
         selected = selected,
-        shape = TuneFlowShapes.row,
+        shape = if (LocalCompactScreen.current) CircleShape else RoundedCornerShape(24.dp),
         contentPadding =
             androidx.compose.foundation.layout.PaddingValues(
                 // Narrow enough on the sides for "Bibliothèque" to fit on one line.
@@ -704,17 +709,34 @@ private fun NavRailItem(
         onFocusedChange = { focused = it },
         onClick = onClick,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-            color =
-                when {
-                    selected -> MaterialTheme.colorScheme.primary
-                    active -> MaterialTheme.colorScheme.onSurface
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            maxLines = 1,
-        )
+        val color =
+            when {
+                selected -> MaterialTheme.colorScheme.primary
+                active -> MaterialTheme.colorScheme.onSurface
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        if (LocalCompactScreen.current) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                color = color,
+                maxLines = 1,
+            )
+        } else {
+            // A television has the room: the icon above the label, as in a Material Design 3 navigation rail.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(26.dp), tint = color)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = color,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

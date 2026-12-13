@@ -299,7 +299,7 @@ private fun BottomMenu(
     }
 }
 
-private val NavSection.icon: ImageVector
+internal val NavSection.icon: ImageVector
     get() =
         when (this) {
             NavSection.Home -> TuneFlowIcons.Home
