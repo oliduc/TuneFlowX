@@ -180,7 +180,6 @@ internal val FrenchTranslations: Map<String, String> =
         "Shuffling…" to "Mélange…",
         "Clear all" to "Tout effacer",
         "Remove {0} from recent searches" to "Retirer {0} des recherches récentes",
-        "Loading the upcoming songs…" to "Chargement de la liste des prochains morceaux…",
         "Shuffle ready: {0} songs follow the current song" to "Lecture aléatoire prête : {0} morceaux suivront le morceau en cours",
         "Shuffle ready: {0} songs" to "Lecture aléatoire prête : {0} morceaux",
         "Shuffle Library" to "Lecture aléatoire",
