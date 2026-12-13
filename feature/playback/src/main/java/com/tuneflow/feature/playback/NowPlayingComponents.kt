@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -175,19 +176,13 @@ internal fun NowPlayingPrimaryColumn(
     LaunchedEffect(videoState.hasVisiblePlayer) {
         if (!videoState.hasVisiblePlayer) onVideoViewportBoundsChanged(null)
     }
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
-    ) {
-        val fillsWithCover =
-            (LocalCompactScreen.current || LocalPortraitScreen.current) && !videoState.hasVisiblePlayer
-        NowPlayingVisual(
-            videoVisible = videoState.hasVisiblePlayer,
-            item = item,
-            artSize = artSize,
-            artFrameHeight = artFrameHeight,
-            onVideoViewportBoundsChanged = onVideoViewportBoundsChanged,
-        )
+    // A phone held sideways, with nothing open: the cover on the left as tall as the screen, every control beside it.
+    val sideBySide =
+        LocalCompactScreen.current && !LocalPortraitScreen.current &&
+            !videoState.hasVisiblePlayer && activePanel == NowPlayingPanel.None
+    val fillsWithCover =
+        (LocalCompactScreen.current || LocalPortraitScreen.current) && !videoState.hasVisiblePlayer && !sideBySide
+    val controls: @Composable ColumnScope.() -> Unit = {
         TrackMetadata(item = item, playlistName = playlistName)
         StreamControlRow(
             streamModeLabel = streamModeLabel,
@@ -262,6 +257,40 @@ internal fun NowPlayingPrimaryColumn(
             autoFocusTransport = autoFocusTransport,
             onAutoFocusConsumed = onAutoFocusConsumed,
         )
+    }
+    if (sideBySide) {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.m),
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)) {
+                ArtworkCard(
+                    item = item,
+                    artSize = (minOf(maxWidth, maxHeight) - TuneFlowSpacing.s * 2).coerceAtLeast(0.dp),
+                    artFrameHeight = maxHeight,
+                    alignment = Alignment.Center,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+                content = controls,
+            )
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s),
+        ) {
+            NowPlayingVisual(
+                videoVisible = videoState.hasVisiblePlayer,
+                item = item,
+                artSize = artSize,
+                artFrameHeight = artFrameHeight,
+                onVideoViewportBoundsChanged = onVideoViewportBoundsChanged,
+            )
+            controls()
+        }
     }
 }
 

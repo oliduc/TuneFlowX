@@ -613,7 +613,7 @@ private fun MotionSelectionChip(
     Box(
         modifier =
             Modifier
-                .clip(TuneFlowShapes.row)
+                .clip(CircleShape)
                 .background(
                     when {
                         focused -> MaterialTheme.colorScheme.surfaceVariant
@@ -621,7 +621,7 @@ private fun MotionSelectionChip(
                         else -> MaterialTheme.colorScheme.surfaceContainerLow
                     },
                 )
-                .focusOutline(focused, TuneFlowShapes.row, restingColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
+                .focusOutline(focused, CircleShape)
                 .onFocusChanged {
                     focused = it.isFocused
                     if (it.isFocused) {
