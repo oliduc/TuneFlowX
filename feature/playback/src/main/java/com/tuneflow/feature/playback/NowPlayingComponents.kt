@@ -86,13 +86,13 @@ import com.tuneflow.core.design.trMessage
 import com.tuneflow.core.network.TrackFavoriteState
 import com.tuneflow.core.player.PlaybackMode
 import com.tuneflow.core.player.QueueItem
-import com.tuneflow.feature.video.R as VideoR
 import com.tuneflow.feature.video.VideoActionButton
 import com.tuneflow.feature.video.VideoControlIconButton
 import com.tuneflow.feature.video.VideoErrorCard
 import com.tuneflow.feature.video.VideoUiState
 import com.tuneflow.feature.video.hasVisiblePlayer
 import kotlin.math.roundToInt
+import com.tuneflow.feature.video.R as VideoR
 
 @Composable
 internal fun VideoMiniViewport(onBoundsChanged: (IntRect) -> Unit) {
