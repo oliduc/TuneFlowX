@@ -615,6 +615,8 @@ private fun VideoPreferenceToggleButton(
             focusedScale = LocalTuneFlowMotion.current.buttonFocusScale,
             label = "video-preference-focus",
         )
+    val contentColor =
+        if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Row(
         modifier =
             Modifier
@@ -627,15 +629,15 @@ private fun VideoPreferenceToggleButton(
                 .alpha(if (enabled) 1f else 0.45f)
                 .onFocusChanged { focused = it.hasFocus }
                 .focusable(enabled)
-                .clip(TuneFlowShapes.button)
+                .clip(CircleShape)
                 .background(
-                    if (focused || checked) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)
+                    if (checked) {
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f)
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     },
                 )
-                .focusOutline(focused, TuneFlowShapes.button, restingColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
+                .focusOutline(focused, CircleShape)
                 .semantics(mergeDescendants = true) {
                     contentDescription = tr("Prefer videos in playlist")
                     stateDescription = if (checked) tr("On") else tr("Off")
@@ -654,12 +656,12 @@ private fun VideoPreferenceToggleButton(
             painter = painterResource(VideoR.drawable.smarttube_ic_video),
             contentDescription = null,
             modifier = Modifier.size(22.dp),
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = contentColor,
         )
         Text(
             text = if (checked) tr("ON") else tr("OFF"),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = contentColor,
         )
     }
 }
@@ -673,13 +675,8 @@ private fun StreamMetaBadge(label: String) {
                 .fingerTarget()
                 .height(44.dp)
                 .widthIn(min = 44.dp)
-                .clip(TuneFlowShapes.button)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.74f))
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-                    shape = TuneFlowShapes.button,
-                )
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(horizontal = TuneFlowSpacing.s),
         contentAlignment = Alignment.Center,
     ) {
