@@ -2,7 +2,7 @@ name: UI tests
 
 on:
   push:
-    branches: ["beta"]
+    branches: ["main", "beta"]
     paths-ignore:
       - "**.md"
       - "docs/**"

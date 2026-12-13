@@ -1,7 +1,7 @@
 name: Publish
 
 # Started by hand (Actions > Publish > Run workflow): builds the current state of
-# the beta branch, signs it and publishes the release the application offers.
+# the main branch (still called beta before its renaming), signs it and publishes the release the application offers.
 on:
   workflow_dispatch:
 
@@ -17,8 +17,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Only publish the beta branch
-        run: test "$GITHUB_REF" = "refs/heads/beta" || { echo "::error::Choose the beta branch."; exit 1; }
+      - name: Only publish the main branch
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/beta) ;;
+            *) echo "::error::Choose the main branch."; exit 1 ;;
+          esac
 
       - name: Checkout
         uses: actions/checkout@v7

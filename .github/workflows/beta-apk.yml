@@ -2,7 +2,7 @@ name: Beta APK
 
 on:
   push:
-    branches: ["beta"]
+    branches: ["main", "beta"]
     paths-ignore:
       - "**.md"
       - "docs/**"
@@ -88,7 +88,7 @@ jobs:
   # this step may write to the repository, and only once the checks have passed.
   publish:
     needs: build
-    if: github.ref == 'refs/heads/beta'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta'
     runs-on: ubuntu-latest
     permissions:
       contents: write
