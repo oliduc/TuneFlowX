@@ -87,6 +87,7 @@ import com.tuneflow.feature.video.VideoDisclosureOverlay
 import com.tuneflow.feature.video.VideoUiState
 import com.tuneflow.feature.video.VideoViewModel
 import com.tuneflow.feature.video.hasVisiblePlayer
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import android.view.KeyEvent as AndroidKeyEvent
@@ -125,6 +126,9 @@ fun NowPlayingScreen(
             ?.lyrics
     var activePanel by rememberSaveable { mutableStateOf(NowPlayingPanel.None) }
     var requestStreamFocus by rememberSaveable { mutableStateOf(false) }
+    val backToPlayerFocus = remember { FocusRequester() }
+    var focusBackToPlayer by remember { mutableStateOf(false) }
+    val trackListRequested by NowPlayingRequests.showTrackList.collectAsStateWithLifecycle()
     var requestTransportFocus by rememberSaveable { mutableStateOf(false) }
     var requestQueueFocus by rememberSaveable { mutableStateOf(false) }
     var requestLyricsFocus by rememberSaveable { mutableStateOf(false) }
@@ -146,6 +150,22 @@ fun NowPlayingScreen(
         animationSpec = if (motion.enabled) tween(250, easing = FastOutSlowInEasing) else snap(),
         label = "now-playing-art-frame-height",
     )
+
+    // After a shuffle: show what has been loaded, with the way back under the thumb.
+    LaunchedEffect(trackListRequested) {
+        if (trackListRequested) {
+            activePanel = NowPlayingPanel.TrackList
+            focusBackToPlayer = true
+            NowPlayingRequests.consumeTrackList()
+        }
+    }
+    LaunchedEffect(focusBackToPlayer, activePanel) {
+        if (focusBackToPlayer && activePanel == NowPlayingPanel.TrackList) {
+            delay(BACK_BUTTON_FOCUS_DELAY_MS)
+            runCatching { backToPlayerFocus.requestFocus() }
+            focusBackToPlayer = false
+        }
+    }
 
     DisposableEffect(Unit) {
         viewModel.setActive(true)
@@ -363,7 +383,11 @@ fun NowPlayingScreen(
                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) { panel() }
                     TuneFlowActionSurface(
                         onClick = ::closePanelToButton,
-                        modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .focusRequester(backToPlayerFocus)
+                                .semantics { role = Role.Button },
                     ) {
                         Text(
                             text = tr("Back to the player"),
@@ -423,6 +447,7 @@ fun songProgress(
 ): Float = if (durationMs == null || durationMs <= 0L) 0f else (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
 
 private const val NOW_PLAYING_VIDEO_SEEK_MS = 10_000L
+private const val BACK_BUTTON_FOCUS_DELAY_MS = 150L
 
 private fun handleTransportMediaKey(
     event: androidx.compose.ui.input.key.KeyEvent,

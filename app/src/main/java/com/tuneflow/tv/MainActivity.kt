@@ -19,9 +19,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -37,12 +43,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.WindowCompat
@@ -60,7 +71,6 @@ import com.tuneflow.core.design.TuneFlowThemes
 import com.tuneflow.core.design.isCompactScreen
 import com.tuneflow.core.design.isPortraitScreen
 import com.tuneflow.core.design.isTelevision
-import com.tuneflow.core.design.tr
 import com.tuneflow.core.network.AccessibilityPreferencesStore
 import com.tuneflow.core.network.AppUpdateRepositoryFactory
 import com.tuneflow.core.network.AppearanceMode
@@ -95,6 +105,7 @@ import com.tuneflow.feature.browse.downloads.LocalDownloads
 import com.tuneflow.feature.playback.LocalComfortRequest
 import com.tuneflow.feature.playback.LocalFullScreenRequest
 import com.tuneflow.feature.playback.LyricsRepository
+import com.tuneflow.feature.playback.NowPlayingRequests
 import com.tuneflow.feature.video.VideoViewModel
 import com.tuneflow.feature.video.hasVisiblePlayer
 import kotlinx.coroutines.delay
@@ -1024,6 +1035,7 @@ private fun TuneFlowShell(
 
     // At launch, land on "Now playing" when a song was left in the queue: it is back there, paused,
     // and one press on Play carries on. Done once, so that going back to Home later is not undone.
+    var shuffleLoading by remember { mutableStateOf(false) }
     var startupHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (startupHandled) return@LaunchedEffect
@@ -1080,33 +1092,23 @@ private fun TuneFlowShell(
         }
     }
 
-    val shuffleToast = remember { arrayOfNulls<android.widget.Toast>(1) }
-
-    fun announceShuffle(message: String) {
-        shuffleToast[0]?.cancel()
-        shuffleToast[0] =
-            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).also { it.show() }
-    }
-
     fun shuffleTracks(
         tracks: List<com.tuneflow.core.network.TrackSummary>,
         sourcePlaylistId: String? = null,
         sourcePlaylistName: String? = null,
     ) {
         scope.launch {
-            // Shuffling is silent: say what is happening, for a few seconds, so the tap is not lost.
-            val musicWasPlaying = playbackState.queue.currentItem != null
-            announceShuffle(tr("Loading the upcoming songs…"))
-            val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
-            videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
-            playlistUsageStore.record(sourcePlaylistId)
-            announceShuffle(
-                if (musicWasPlaying) {
-                    tr("Shuffle ready: {0} songs follow the current song", queue.size)
-                } else {
-                    tr("Shuffle ready: {0} songs", queue.size)
-                },
-            )
+            // Shuffling is silent: a small spinner while the list is built, then the list itself.
+            shuffleLoading = true
+            try {
+                val queue = buildQueueItems(tracks.shuffled(), browseRepository, preferDirectWithFallback)
+                videoViewModel.shuffleAfterCurrent(queue, sourcePlaylistId, sourcePlaylistName)
+                playlistUsageStore.record(sourcePlaylistId)
+            } finally {
+                shuffleLoading = false
+            }
+            shellState = shellState.openNowPlaying()
+            NowPlayingRequests.requestTrackList()
         }
     }
 
@@ -1260,7 +1262,29 @@ private fun TuneFlowShell(
                 buffering = playbackState.playbackStatus.let { it.expectedToPlay && it.phase == PlaybackPhase.Buffering },
                 modifier = Modifier.align(Alignment.TopCenter),
             )
+            if (shuffleLoading) ShuffleLoadingIndicator(Modifier.align(Alignment.TopCenter))
         }
+    }
+}
+
+/** A small round spinner at the top, while the list of a shuffle is being built. */
+@Composable
+private fun ShuffleLoadingIndicator(modifier: Modifier = Modifier) {
+    Box(
+        modifier =
+            modifier
+                .padding(top = 12.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(22.dp),
+            strokeWidth = 3.dp,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
     }
 }
 
