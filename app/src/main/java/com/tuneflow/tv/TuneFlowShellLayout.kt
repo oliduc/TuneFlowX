@@ -530,15 +530,15 @@ internal fun ProfileHeader(
             Modifier
                 .fillMaxWidth()
                 .fingerTarget()
-                .clip(TuneFlowShapes.row)
+                .clip(CircleShape)
                 .background(
                     if (focused) {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         Color.Transparent
                     },
                 )
-                .focusOutline(focused, TuneFlowShapes.row, restingColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+                .focusOutline(focused, CircleShape, restingColor = Color.Transparent)
                 .onPreviewKeyEvent { event ->
                     when (
                         profileAboutKeyAction(
@@ -603,19 +603,14 @@ internal fun ProfileHeader(
                 modifier =
                     Modifier
                         .size(44.dp)
-                        .clip(TuneFlowShapes.avatar)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            TuneFlowShapes.avatar,
-                        ),
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = username.ifBlank { "TuneFlowX" }.take(1).uppercase(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
         }
@@ -631,14 +626,13 @@ internal fun ProfileHeader(
 /** A round badge with the sliders of the settings, in place of the first letter of the user on a phone. */
 @Composable
 private fun SettingsBadge() {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.onPrimaryContainer
     Box(
         modifier =
             Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(accent.copy(alpha = 0.16f))
-                .border(1.dp, accent.copy(alpha = 0.35f), CircleShape),
+                .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(22.dp)) {
