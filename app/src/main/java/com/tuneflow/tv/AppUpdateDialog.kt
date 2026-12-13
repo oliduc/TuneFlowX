@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -220,12 +221,12 @@ private fun UpdateDialogActions(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(TuneFlowSpacing.s, Alignment.End),
     ) {
-        OutlinedButton(
+        FilledTonalButton(
             onClick = onLater,
-            shape = TuneFlowShapes.row,
+            shape = CircleShape,
             modifier =
                 Modifier
-                    .focusRing(TuneFlowShapes.row)
+                    .focusRing(CircleShape)
                     .then(if (action == null) Modifier.focusRequester(primaryFocusRequester) else Modifier),
         ) {
             Text(tr("Later"))
@@ -238,8 +239,8 @@ private fun UpdateDialogActions(
                         UpdatePrimaryAction.OpenSettings -> onOpenInstallSettings
                         UpdatePrimaryAction.Retry -> onRetry
                     },
-                shape = TuneFlowShapes.row,
-                modifier = Modifier.focusRing(TuneFlowShapes.row).focusRequester(primaryFocusRequester),
+                shape = CircleShape,
+                modifier = Modifier.focusRing(CircleShape).focusRequester(primaryFocusRequester),
             ) {
                 Text(tr(action.label))
             }

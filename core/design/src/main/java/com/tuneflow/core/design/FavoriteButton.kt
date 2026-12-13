@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -20,10 +21,12 @@ fun TrackFavoriteButton(
     isPending: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    shape: Shape = TuneFlowShapes.button,
 ) {
     TuneFlowActionSurface(
         onClick = { if (!isPending) onClick() },
         selected = isFavorite,
+        shape = shape,
         contentPadding = PaddingValues(0.dp),
         contentAlignment = Alignment.Center,
         modifier =
