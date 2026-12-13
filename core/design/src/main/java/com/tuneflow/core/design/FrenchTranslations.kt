@@ -175,7 +175,7 @@ internal val FrenchTranslations: Map<String, String> =
         "Welcome to TuneFlowX" to "Bienvenue dans TuneFlowX",
         "Make time for music." to "Place à la musique.",
         "Find an old favorite or play something new." to "Retrouvez un coup de cœur ou découvrez autre chose.",
-        "Resume" to "En cours",
+        "Open the player" to "Ouvrir le lecteur",
         "Find music" to "Chercher",
         "Shuffling…" to "Mélange…",
         "Clear all" to "Tout effacer",

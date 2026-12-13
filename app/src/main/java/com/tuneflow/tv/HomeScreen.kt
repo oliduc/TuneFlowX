@@ -795,12 +795,16 @@ internal fun HomeHero(
             )
         }
         val actions: @Composable () -> Unit = {
-            HeroActionButton(
-                label = if (currentItem != null) tr("Resume") else tr("Find music"),
-                accent = true,
-                onClick = onPrimaryAction,
-                modifier = primaryActionModifier,
-            )
+            // On a phone the mini player already opens the player: no second way to do the same.
+            if (!(compact || portrait) || currentItem == null) {
+                HeroActionButton(
+                    label = if (currentItem != null) tr("Open the player") else tr("Find music"),
+                    // Colored only for the first step; a shortcut must not look like a state.
+                    accent = currentItem == null,
+                    onClick = onPrimaryAction,
+                    modifier = primaryActionModifier,
+                )
+            }
             HeroActionButton(
                 label = if (isShuffling) tr("Shuffling…") else tr("Shuffle Library"),
                 enabled = !isShuffling,
