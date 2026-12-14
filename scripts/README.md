@@ -72,7 +72,7 @@ Repository secrets required by `.github/workflows/publish.yml`:
 
 Workflow:
 
-- `.github/workflows/beta-apk.yml` (tests, ktlint, detekt, then the beta APK)`
+- `.github/workflows/beta-apk.yml` (tests, ktlint, detekt, then the beta APK)
 
 Checks:
 
